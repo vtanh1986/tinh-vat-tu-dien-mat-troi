@@ -1,0 +1,154 @@
+import { verifyGoogle, emailKey, randomId, sha256 } from './auth.js';
+import { loginPage, adminPage, topBar } from './pages.js';
+
+const DAY = 86_400_000;
+const SESSION = 30 * DAY;
+const COOKIE = '__Host-phien';
+const NONCE = '__Host-nonce';
+const BASE = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'cache-control': 'private, no-store',
+};
+
+const reply = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { ...BASE, ...headers } });
+const cookie = (name, value, seconds) => `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${seconds}`;
+const readCookie = (req, name) => {
+  const hit = (req.headers.get('cookie') || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
+  const value = hit?.slice(name.length + 1);
+  return /^[0-9a-f]{64}$/.test(value || '') ? value : null;
+};
+
+function page(html, nonce, headers = []) {
+  const res = new Response(html, {
+    headers: {
+      ...BASE,
+      'content-type': 'text/html;charset=utf-8',
+      'cross-origin-opener-policy': 'same-origin-allow-popups',
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+    },
+  });
+  for (const c of headers) res.headers.append('set-cookie', c);
+  return res;
+}
+
+// Quyền được tra lại ở mỗi yêu cầu nên xóa khỏi danh sách là mất quyền ngay
+async function currentUser(req, env) {
+  const id = readCookie(req, COOKIE);
+  if (!id) return null;
+  return env.DB.prepare('SELECT u.key, u.email, u.role FROM sessions s JOIN users u ON u.key = s.key WHERE s.id = ? AND s.exp > ?')
+    .bind(await sha256(id), Date.now())
+    .first();
+}
+
+async function login(req, env) {
+  const nonce = readCookie(req, NONCE);
+  const body = await req.json().catch(() => null);
+  const email = await verifyGoogle(body?.credential, env.GOOGLE_CLIENT_ID, nonce);
+  if (!email) return reply({ error: 'Đăng nhập không hợp lệ hoặc đã quá lâu. Hãy tải lại trang rồi thử lại.' }, 401);
+  const key = emailKey(email);
+  const user = key && (await env.DB.prepare('SELECT key FROM users WHERE key = ?').bind(key).first());
+  if (!user) return reply({ error: `${email} chưa được cấp quyền. Hãy nhờ người quản trị thêm Gmail này, hoặc đăng nhập bằng tài khoản khác.` }, 403);
+  const id = randomId();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE exp < ?').bind(now),
+    env.DB.prepare('INSERT INTO sessions (id, key, exp) VALUES (?, ?, ?)').bind(await sha256(id), key, now + SESSION),
+    env.DB.prepare('UPDATE users SET last_login = ? WHERE key = ?').bind(now, key),
+  ]);
+  const res = reply({ ok: true });
+  res.headers.append('set-cookie', cookie(COOKIE, id, SESSION / 1000));
+  res.headers.append('set-cookie', cookie(NONCE, '', 0));
+  return res;
+}
+
+const listUsers = async (env) =>
+  (await env.DB.prepare("SELECT key, email, note, role, created, last_login FROM users ORDER BY role = 'admin' DESC, created DESC").all()).results;
+
+async function addUsers(req, env) {
+  const body = await req.json().catch(() => null);
+  const words = String(body?.emails || '').split(/[\s,;]+/).filter(Boolean).slice(0, 200);
+  if (!words.length) return reply({ error: 'Hãy nhập ít nhất một Gmail.' }, 400);
+  const note = String(body?.note || '').trim().slice(0, 120);
+  const good = new Map();
+  const bad = [];
+  for (const w of words) {
+    const key = emailKey(w);
+    key ? good.set(key, w.toLowerCase()) : bad.push(w.slice(0, 100));
+  }
+  // Luôn thêm với quyền 'user': không có đường nào trên trang tạo thêm người quản trị
+  const done = good.size
+    ? await env.DB.batch([...good].map(([key, email]) => env.DB.prepare("INSERT OR IGNORE INTO users (key, email, note, role, created) VALUES (?, ?, ?, 'user', ?)").bind(key, email, note, Date.now())))
+    : [];
+  const added = done.reduce((n, r) => n + r.meta.changes, 0);
+  return reply({ added, existed: good.size - added, bad, users: await listUsers(env) });
+}
+
+async function removeUser(req, env) {
+  const body = await req.json().catch(() => null);
+  const key = String(body?.key || '');
+  const [, gone] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE key = ? AND key IN (SELECT key FROM users WHERE role = 'user')").bind(key),
+    env.DB.prepare("DELETE FROM users WHERE key = ? AND role = 'user'").bind(key),
+  ]);
+  if (!gone.meta.changes) return reply({ error: 'Không xóa được tài khoản này.' }, 400);
+  return reply({ users: await listUsers(env) });
+}
+
+async function handle(req, env) {
+  const url = new URL(req.url);
+  const path = url.pathname;
+  const post = req.method === 'POST';
+  if (!post && req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'Không hỗ trợ.' }, 405);
+  // Chặn trang khác gửi lệnh thay người dùng
+  if (post && req.headers.get('origin') !== url.origin) return reply({ error: 'Yêu cầu không hợp lệ.' }, 403);
+  if (post && path === '/api/dang-nhap') return login(req, env);
+
+  const user = await currentUser(req, env);
+  if (post && path === '/dang-xuat') {
+    const id = readCookie(req, COOKIE);
+    if (id) await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await sha256(id)).run();
+    return new Response(null, { status: 303, headers: { ...BASE, location: '/', 'set-cookie': cookie(COOKIE, '', 0) } });
+  }
+  if (!user) {
+    if (path.startsWith('/api/')) return reply({ error: 'Bạn cần đăng nhập lại.' }, 401);
+    if (path !== '/') return new Response(null, { status: 302, headers: { ...BASE, location: '/' } });
+    const loginNonce = randomId();
+    const nonce = randomId();
+    return page(loginPage(env.GOOGLE_CLIENT_ID, loginNonce, nonce), nonce, [cookie(NONCE, loginNonce, 3600)]);
+  }
+
+  if (path === '/quan-tri' || path.startsWith('/api/')) {
+    if (user.role !== 'admin') {
+      return path === '/quan-tri' ? new Response(null, { status: 302, headers: { ...BASE, location: '/' } }) : reply({ error: 'Chỉ người quản trị làm được việc này.' }, 403);
+    }
+    if (path === '/quan-tri' && !post) {
+      const nonce = randomId();
+      return page(adminPage(user.email, nonce), nonce);
+    }
+    if (path === '/api/nguoi-dung') return post ? addUsers(req, env) : reply({ users: await listUsers(env) });
+    if (path === '/api/xoa-quyen' && post) return removeUser(req, env);
+    return reply({ error: 'Không có mục này.' }, 404);
+  }
+  if (post) return reply({ error: 'Không hỗ trợ.' }, 405);
+
+  // Bỏ các header điều kiện để luôn nhận được nội dung mới, có thanh tài khoản
+  const asset = await env.ASSETS.fetch(new Request(url, { method: req.method }));
+  const res = new Response(asset.body, asset);
+  res.headers.delete('etag');
+  for (const [k, v] of Object.entries(BASE)) res.headers.set(k, v);
+  if (!(res.headers.get('content-type') || '').startsWith('text/html')) return res;
+  return new HTMLRewriter().on('main', { element: (e) => void e.prepend(topBar(user), { html: true }) }).transform(res);
+}
+
+export default {
+  async fetch(req, env) {
+    try {
+      return await handle(req, env);
+    } catch (e) {
+      console.error(e);
+      return reply({ error: 'Máy chủ gặp lỗi. Hãy thử lại sau.' }, 500);
+    }
+  },
+};

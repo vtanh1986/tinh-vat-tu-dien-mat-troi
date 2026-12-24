@@ -1,6 +1,13 @@
 # Tính vật tư điện mặt trời
 
-Trang một file, không cần bước build: `public/index.html`.
+Trang tính là một file `public/index.html`, không cần bước build. `src/` là phần đăng nhập và quản trị chạy trên Cloudflare Workers.
+
+## Đăng nhập
+
+- Chỉ Gmail có trong bảng `users` (Cloudflare D1) mới vào được. Người có `role = 'admin'` thêm, xóa người dùng ở `/quan-tri`.
+- Trang không có cách nào tạo thêm người quản trị. Muốn đổi thì sửa trực tiếp trong D1.
+- `GOOGLE_CLIENT_ID` trong `wrangler.jsonc` là mã công khai của Google. Địa chỉ trang phải có trong mục Authorized JavaScript origins của mã này.
+- Cấu trúc bảng ở `schema.sql`. Chạy thử: `npm test` (cần Node 22 trở lên).
 
 ## Cập nhật trang
 
@@ -14,4 +21,4 @@ Sửa `public/index.html` rồi đẩy lên nhánh `main`. Cloudflare tự đưa
 
 ## Dữ liệu
 
-Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không gửi lên máy chủ. Dùng "Tải file sao lưu" để chuyển sang máy khác.
+Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không gửi lên máy chủ. Máy chủ chỉ lưu danh sách Gmail được vào và lần đăng nhập gần nhất. Dùng "Tải file sao lưu" để chuyển sang máy khác.

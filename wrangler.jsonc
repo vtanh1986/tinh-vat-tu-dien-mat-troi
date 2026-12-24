@@ -1,5 +1,25 @@
 {
   "name": "tinh-vat-tu-dien-mat-troi",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  // Bản xem trước có địa chỉ riêng, tắt đi để không ai vào vòng qua trang đăng nhập
+  "preview_urls": false,
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Mọi yêu cầu đều qua kiểm tra đăng nhập trước khi trả file
+    "run_worker_first": true
+  },
+  "vars": {
+    // Mã công khai của Google (không phải mật khẩu)
+    "GOOGLE_CLIENT_ID": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tinh-vat-tu-dien-mat-troi",
+      "database_id": "a8c6a8e6-1ccf-4ab4-87d6-7163d006fddf"
+    }
+  ]
 }
