@@ -88,7 +88,7 @@ h3.sec{margin:22px 0 10px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-botto
 #photoMsg{font-weight:500}#photo .acts{margin-top:14px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}details>.grid{padding-bottom:22px}
-#dsBox{border:2px dashed var(--line);border-radius:8px;padding:16px;margin:0 0 20px}#dsBox.over{border-color:var(--roof);background:var(--bg)}#dsBox p{margin:6px 0 12px}#dsBox #dsMsg{margin:12px 0 0;font-weight:500}#dsMsg:empty{display:none}#dsOut h3{margin:18px 0 8px;overflow-wrap:anywhere}#dsOut label,#dsOut table{max-width:640px}#dsOut table{margin:12px 0}#dsBack{margin-top:10px}#dsBox details{border-bottom:0;margin-top:14px}#libL{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}#libL li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}#libL .hd{font-weight:700;border:0;padding-top:14px}#libL small{display:block;color:var(--mute);font-size:14px}#libL b,#libL small,#dsOut li{overflow-wrap:anywhere}#libL button{flex:none}[id^=dn_]{margin:0;font-weight:500}[id^=dn_]:not(:empty){padding-bottom:18px}
+#dsBox{border:2px dashed var(--line);border-radius:8px;padding:16px;margin:0 0 20px}#dsBox.over{border-color:var(--roof);background:var(--bg)}#dsBox p{margin:6px 0 12px}#dsBox #dsMsg{margin:12px 0 0;font-weight:500}#dsMsg:empty{display:none}#dsOut h3{margin:18px 0 8px;overflow-wrap:anywhere}#dsOut label,#dsOut table{max-width:640px}#dsOut table{margin:12px 0}#dsBack{margin-top:10px}#dsBox details{border-bottom:0;margin-top:14px}#libL{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}#libL li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}#libL .hd{font-weight:700;border:0;padding-top:14px}#libL .lm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#libL .lm button{min-height:44px;font-size:14px;text-align:left}#libL .lm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}#libL b,#libL .lm button,#dsOut li{overflow-wrap:anywhere}#libL .x{flex:none}[id^=dn_]{margin:0;font-weight:500}[id^=dn_]:not(:empty){padding-bottom:18px}
 #msg{font-size:14px;min-height:21px;margin:8px 0 0}
 a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:6px}
 #live{display:none}
@@ -182,7 +182,7 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
   <div id="dsBox" class="noprint"><b>Thư viện thiết bị từ datasheet PDF</b><p class="mute">Chọn một hoặc nhiều file cùng lúc, hoặc kéo file vào đây. Trang tự nhận ra tấm pin, inverter, pin lưu trữ và lấy thông số từng mã. Đọc được file tiếng Anh, Việt, Trung, Đức. File PDF chỉ đọc trên máy bạn, trang chỉ lưu thông số.</p>
    <div class="acts"><button type="button" class="main" id="dsAdd">Thêm datasheet PDF</button></div><input type="file" id="dsFile" accept="application/pdf,.pdf" multiple hidden>
    <div id="dsOut"></div><p id="dsMsg" role="status"></p><button type="button" id="dsBack" hidden>Hoàn tác, trả lại số cũ</button>
-   <details id="libBox" hidden><summary id="libN"></summary><ul id="libL"></ul></details></div>
+   <details id="libBox" open hidden><summary id="libN"></summary><p class="mute">Bấm vào mã để dùng cho công trình đang mở. Mã đang dùng có nền đậm.</p><ul id="libL"></ul></details></div>
   <details open><summary>Mái và khoảng cách đi dây</summary><div class="grid" id="g_roof"></div></details>
   <details><summary>Tấm pin</summary><div class="grid" id="g_pv"></div><p id="dn_pv"></p></details>
   <details><summary>Inverter</summary><div class="grid" id="g_inv"></div><p id="dn_inv"></p></details>
@@ -968,10 +968,11 @@ function libSel(){const all=libAll(),num1=q=>q.v[DSF[q.k][0]];for(const k in MOD
   for(const f of Object.keys(g).sort((a,b)=>a.localeCompare(b,'vi'))){const o=document.createElement('optgroup');o.label=f.slice(1);for(const q of g[f].sort((a,b)=>num1(a)-num1(b)))o.append(new Option(q.name?`${q.name} (${q.lab})`:q.lab,'L:'+q.id));s.append(o)}
   s.value=S[MODE[k]]=='x'&&libGet(k,S[LREF[k]])?'L:'+S[LREF[k]]:S[MODE[k]]}
  $('libBox').hidden=!all.length;$('libN').textContent=`Thư viện: ${all.length} mã${SHARED?', dùng chung cho mọi người được đăng nhập':''}`;
- $('libL').innerHTML=Object.keys(DSK).map(k=>{const g={};for(const q of all)if(q.k==k)(g['f'+q.file]??=[]).push(q);const f=Object.keys(g);return f.length?`<li class="hd">${DSK[k][0]}</li>`+f.map(n=>{const l=g[n],key=k+n,own=LADM||l.every(q=>LIB.l.some(z=>z.id==q.id));return`<li><span><b>${esc(n.slice(1))}</b><small>${esc(l.map(q=>q.name||q.lab).join(', '))}</small></span>${own?`<button type="button" class="x" data-ld="${esc(key)}">${libArm==key?'Bấm lần nữa để xóa':'Xóa'}</button>`:''}</li>`}).join(''):''}).join('');libNote()}
+ const fo=document.activeElement?.dataset?.lp,sc=$('libL').scrollTop;$('libL').innerHTML=Object.keys(DSK).map(k=>{const g={};for(const q of all)if(q.k==k)(g['f'+q.file]??=[]).push(q);const f=Object.keys(g);return f.length?`<li class="hd">${DSK[k][0]}</li>`+f.map(n=>{const l=g[n],key=k+n,own=LADM||l.every(q=>LIB.l.some(z=>z.id==q.id));return`<li><span><b>${esc(n.slice(1))}</b><span class="lm">${l.map(q=>`<button type="button" data-lp="${q.id}" aria-pressed="${S[MODE[k]]=='x'&&S[LREF[k]]==q.id}">${esc(q.name?`${q.name} (${q.lab})`:q.lab)}</button>`).join('')}</span></span>${own?`<button type="button" class="x" data-ld="${esc(key)}">${libArm==key?'Bấm lần nữa để xóa':'Xóa'}</button>`:''}</li>`}).join(''):''}).join('');$('libL').scrollTop=sc;if(fo)$('libL').querySelector(`[data-lp="${fo}"]`)?.focus({preventScroll:true});libNote()}
 function libNote(){for(const k in MODE){const q=S[MODE[k]]=='x'?libGet(k,S[LREF[k]]):null,m=q?DSF[k].filter(i=>q.v[i]==null&&!(k=='bat'&&i=='bI')):[];$('dn_'+k).textContent=q?(m.length?`Datasheet không ghi ${m.map(i=>DEFN[i][1]).join(', ')}, hãy kiểm tra và tự nhập. `:'')+q.note+(k=='bat'&&q.v.bI==null?` Datasheet không ghi dòng xả, trang tạm lấy 0,5C.`:''):''}}
 const dsApply=(k,m)=>{const v={...m.v};dsOld=Object.fromEntries([...DSF[k],MODE[k],LNAME[k],LREF[k]].map(i=>[i,S[i]]));if(k=='bat'&&v.bI==null)v.bI=Math.max(1,Math.round((v.bE||S.bE)*500/(v.bVn||S.bVn)));
  Object.assign(S,v,{[MODE[k]]:'x',[LNAME[k]]:m.name,[LREF[k]]:m.id});fill();render()};
+const dsDone=(k,m)=>dsSay(`Đang dùng ${DSK[k][1]} ${m.name||m.lab}. ${$('dn_'+k).textContent}${k=='bat'&&!st(S)?' Loại hệ thống đang là Hòa lưới, không pin, nên pin chưa được tính.':''}`);
 // hai nơi lưu chung: máy chủ của trang (người quản trị thêm, mọi người dùng) hoặc tài khoản Claude
 const libUp=()=>{if(CLOUD&&ready){LIB.syn=1;CLOUD.col.doc('thuvien').set({t:LIB.t,l:LIB.l}).catch(()=>{})}};
 const libIn=v=>{if(!(+v.t>0)||+v.t==LIB.t)return;if(LIB.syn&&+v.t<LIB.t)return libUp();let l;try{l=v.l.map(libClean).filter(Boolean)}catch(e){return}const mix=!LIB.syn&&LIB.l.length;LIB={t:+v.t,syn:1,l:mix?[...libOver(l,LIB.l),...LIB.l]:l};if(mix)libSave();else try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){}libSel()};
@@ -980,10 +981,12 @@ const libStart=async()=>{try{const d=JSON.parse(localStorage.getItem(LIBKEY));if
 $('dsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='dsNo'){DS=null;dsShow();dsSay('')}
  else if(b.id=='dsBack'){Object.assign(S,dsOld);b.hidden=true;fill();render();dsSay('Đã trả lại số trước đó.')}
+ else if(b.dataset.lp){const q=libAll().find(z=>z.id==b.dataset.lp);if(q){DS=null;dsShow();dsApply(q.k,q);$('dsBack').hidden=false;dsDone(q.k,q)}}
  else if(b.dataset.ld){const k=b.dataset.ld;if(libArm!=k){libArm=k;libSel();setTimeout(()=>{if(libArm==k){libArm='';libSel()}},4000);return}libArm='';const m=/^(pv|inv|bat)f([^]*)$/.exec(k);libDel(libAll().filter(q=>q.k==m[1]&&q.file==m[2]).map(q=>q.id))}
  else if(b.id=='dsOk'){const k=DS.kind,m=DS.list[DS.i];DS=null;dsApply(k,m);dsShow();$('dsBack').hidden=false;$(DSK[k][2]).closest('details').open=true;
-  dsSay(`Đã điền thông số ${DSK[k][1]} ${m.name||m.lab}. ${$('dn_'+k).textContent}${k=='bat'&&!st(S)?' Loại hệ thống đang là Hòa lưới, không pin, nên pin chưa được tính.':''}`)}});
+  dsDone(k,m)}});
 $('dsBox').addEventListener('change',e=>{if(e.target.id=='dsSel'){DS.i=+e.target.value;dsShow();$('dsSel').focus({preventScroll:true})}});
+$('sys').addEventListener('change',()=>{if(/Hòa lưới/.test($('dsMsg').textContent))dsSay('')});
 $('dsFile').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';dsMany(l)});for(const i of['dsAdd','dsAdd2'])$(i).onclick=()=>$('dsFile').click();
 for(const n of['dragover','dragleave','drop'])$('dsBox').addEventListener(n,e=>{e.preventDefault();$('dsBox').classList.toggle('over',n=='dragover');if(n=='drop')dsMany(e.dataTransfer.files)});
 // ---------- file .xlsx (zip không nén)
