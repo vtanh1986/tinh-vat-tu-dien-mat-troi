@@ -1,6 +1,6 @@
 # Tính vật tư điện mặt trời
 
-Trang tính là một file `public/index.html`, không cần bước build. `src/` là phần đăng nhập và quản trị chạy trên Cloudflare Workers.
+Trang tính là một file `public/index.html`, không cần bước build. `public/pdfjs/` là bộ đọc PDF của Mozilla (pdf.js 6.4.299, giấy phép Apache 2.0) dùng để lấy thông số từ datasheet. `src/` là phần đăng nhập và quản trị chạy trên Cloudflare Workers.
 
 ## Đăng nhập
 

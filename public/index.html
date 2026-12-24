@@ -88,6 +88,7 @@ h3.sec{margin:22px 0 10px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-botto
 #photoMsg{font-weight:500}#photo .acts{margin-top:14px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}details>.grid{padding-bottom:22px}
+#dsBox{border:2px dashed var(--line);border-radius:8px;padding:16px;margin:0 0 20px}#dsBox.over{border-color:var(--roof);background:var(--bg)}#dsBox p{margin:6px 0 12px}#dsBox #dsMsg{margin:12px 0 0;font-weight:500}#dsMsg:empty{display:none}#dsOut h3{margin:18px 0 8px;overflow-wrap:anywhere}#dsOut label,#dsOut table{max-width:640px}#dsOut table{margin:12px 0}#dsBack{margin-top:10px}
 #msg{font-size:14px;min-height:21px;margin:8px 0 0}
 a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:6px}
 #live{display:none}
@@ -176,7 +177,10 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
 
 <section class="band soft wide">
   <h2>Thông số chi tiết</h2>
-  <p class="mute">Đã điền sẵn giá trị thường dùng. Khi đã chọn được thiết bị, hãy nhập theo datasheet của hãng.</p>
+  <p class="mute">Đã điền sẵn giá trị thường dùng. Khi đã chọn được thiết bị, hãy đính kèm datasheet hoặc nhập theo số của hãng.</p>
+  <div id="dsBox" class="noprint"><b>Đính kèm datasheet PDF, trang tự đọc thông số</b><p class="mute">Bấm loại thiết bị rồi chọn file, hoặc kéo file vào đây. File chỉ được đọc trên máy bạn, không gửi đi đâu.</p>
+   <div class="acts"><button type="button" data-ds="pv">Tấm pin</button><button type="button" data-ds="inv">Inverter</button><button type="button" data-ds="bat">Pin lưu trữ</button></div><input type="file" id="dsFile" accept="application/pdf,.pdf" hidden>
+   <div id="dsOut"></div><p id="dsMsg" role="status"></p><button type="button" id="dsBack" hidden>Hoàn tác, trả lại số cũ</button></div>
   <details open><summary>Mái và khoảng cách đi dây</summary><div class="grid" id="g_roof"></div></details>
   <details><summary>Tấm pin</summary><div class="grid" id="g_pv"></div></details>
   <details><summary>Inverter</summary><div class="grid" id="g_inv"></div></details>
@@ -236,7 +240,7 @@ const DEF={basis:'bill',bill:2000000,kwh:600,kwpWant:6,nWant:10,prov:'Nghệ An'
  pv:'620',W:620,Voc:48.95,Vmp:40.9,Isc:16.15,Imp:15.16,pl:2382,pw:1134,pt:35,kg:28.2,bV:-.25,bP:-.29,tmin:5,
  dcac:1.2,invMode:'auto',iKW:5,iV:500,iLo:150,iHi:425,iM:2,iS:1,iI:27,
  day:40,peak:4,batMode:'auto',batPct:100,batKwh:10,batMod:'auto',dod:90,days:1,dBat:2,
- tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true};
+ tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',bE:10.24,bVn:51.2,bI:100};
 const mini=s=>s.mount=='mini'&&s.roofType=='ton',footName=s=>({ton:'Chân L',klip:'Kẹp tôn',ngoi:'Móc ngói'})[s.roofType];
 const supOk=s=>s.roofType=='ngoi'||s.roofType=='ton'&&s.mount!='mini',footN=(len,s)=>Math.max(2,Math.ceil((len-.6)/(s.roofType=='ngoi'?s.hookGap:s.foot)-1e-9)+1);
 // các ô riêng của từng mái; S giữ mái đang chọn, S.roofs giữ tất cả
@@ -257,7 +261,7 @@ let CTS=null;const save=()=>{CTS?.();try{localStorage.setItem(KEY,JSON.stringify
 let C={id:'',name:'',note:'',t:0,base:0,on:false,as:[]};
 
 // ---------- form: [id, nhãn, đơn vị | {lựa chọn}, điều kiện hiện, min, max, bước]
-const home=s=>s.tariff=='home',st=s=>s.sys!='grid',cust=s=>s.pv=='x',man=s=>s.invMode=='x';
+const home=s=>s.tariff=='home',st=s=>s.sys!='grid',cust=s=>s.pv=='x',man=s=>s.invMode=='x',batx=s=>s.sys!='grid'&&s.batMod=='x';
 const FORM={
 g_main:[['basis','Tính theo',{bill:'Tiền điện hằng tháng',kwh:'Số điện (kWh) hằng tháng',kwp:'Công suất muốn lắp',n:'Số tấm pin muốn lắp',max:'Lắp kín mái'}],
  ['bill','Tiền điện mỗi tháng','đ',s=>s.basis!='kwh',0,1e10],['kwh','Điện dùng mỗi tháng','kWh',s=>s.basis=='kwh',0,1e6],
@@ -282,7 +286,7 @@ g_pv:[['pv','Mẫu tấm pin',{620:'620 W (2382 × 1134 mm)',590:'590 W (2278 ×
 g_inv:[['invMode','Chọn inverter',{auto:'Tự chọn cỡ phù hợp',x:'Nhập theo datasheet'}],['join','Nối chung chuỗi các mái cùng hướng',{'0':'Không, mỗi mái chuỗi riêng','1':'Có'},s=>s.roofs.length>1],['dcac','Tỉ lệ tấm pin / inverter tối đa','lần',0,.5,2,.05],
  ['iKW','Công suất AC','kW',man,.3,500,.1],['iV','Điện áp DC tối đa','V',man,50,1500],['iLo','MPPT thấp nhất','V',man,10,1000],['iHi','MPPT cao nhất','V',man,50,1500],['iM','Số MPPT','',man,1,30],['iS','Chuỗi mỗi MPPT','',man,1,10],['iI','Isc tối đa mỗi MPPT','A',man,1,200]],
 g_bat:[['day','Phần điện dùng ban ngày','%',0,0,100],['peak','Tải lớn nhất cùng lúc','kW',st,0,500,.1],['batMode','Dung lượng pin',{auto:'Tính từ điện dùng ban đêm',x:'Tự nhập'},s=>s.sys=='hybrid'],['batPct','Pin gánh điện đêm','%',s=>s.sys=='hybrid'&&s.batMode=='auto',0,200],['batKwh','Dung lượng cần','kWh',s=>s.sys=='hybrid'&&s.batMode=='x',0,5000,.1],['days','Số ngày dự phòng không nắng','ngày',s=>s.sys=='off',.5,10,.5],
- ['batMod','Loại khối pin 51,2 V',{auto:'Chọn loại rẻ nhất','5.12':'5,12 kWh (100 Ah)','10.24':'10,24 kWh (200 Ah)','16':'16 kWh (314 Ah)'},st],['dod','Độ xả sâu cho phép','%',st,20,100],['dBat','Dây từ pin đến inverter','m',st,.3,30,.1]],
+ ['batMod','Loại khối pin',{auto:'Chọn loại rẻ nhất','5.12':'5,12 kWh (100 Ah)','10.24':'10,24 kWh (200 Ah)','16':'16 kWh (314 Ah)',x:'Nhập theo datasheet'},st],['bE','Dung lượng một khối','kWh',batx,.3,500,.01],['bVn','Điện áp danh định','V',batx,12,1000,.1],['bI','Dòng xả tối đa mỗi khối','A',batx,1,1000],['dod','Độ xả sâu cho phép','%',st,20,100],['dBat','Dây từ pin đến inverter','m',st,.3,30,.1]],
 g_eco:[['tariff','Giá điện đang mua',{home:'Sinh hoạt 5 bậc',flat:'Một giá (kinh doanh, sản xuất)'}],['flat','Giá điện chưa VAT','đ/kWh',s=>!home(s),0,20000],['vat','VAT tiền điện','%',0,0,20],['sell','Giá bán điện dư','đ/kWh',s=>s.sys!='off',0,20000],['labor','Nhân công lắp đặt','đ/kWp',0,0,1e8],['other','Vận chuyển, chi khác','đ',0,0,1e10],['spare','Dự phòng dây dẫn','%',0,0,50],['vdDC','Sụt áp DC tối đa','%',0,.3,5,.1],['vdAC','Sụt áp AC tối đa','%',0,.3,5,.1]]};
 const BIG=new Set(['bill','labor','other']),DEFN={};
 for(const g in FORM)$(g).innerHTML=FORM[g].map(f=>{const[id,l,u,,mn,mx,sp]=f;DEFN[id]=f;
@@ -403,7 +407,7 @@ function calc(s){
  R.gen=ros.reduce((a,q)=>a+per[q.i].n*s.W/1000*q.y,0)/12;const gd=R.gen/30,ld=R.kwh/30,dayL=ld*s.day/100,night=ld-dayL;
  // pin lưu trữ
  R.batN=0;if(bat){const eff=s.dod/100*.95;const req=off?ld*s.days/eff:s.batMode=='x'?s.batKwh:night*s.batPct/100/eff;R.batReq=req;
-  if(req>.01){const c=Object.keys(BAT).filter(k=>s.batMod=='auto'||k==s.batMod).map(k=>({k,n:Math.max(1,Math.ceil(req/+k-.02))}));R.batM=c.reduce((a,b)=>b.n*BAT[b.k]<a.n*BAT[a.k]?b:a);R.batN=R.batM.n;R.batK=R.batN*+R.batM.k}}
+  if(req>.01){const c=(batx(s)?[{k:'x',e:s.bE,v:s.bVn,i:s.bI,p:s.bE*3.6e6}]:Object.keys(BAT).filter(k=>s.batMod=='auto'||k==s.batMod).map(k=>({k,e:+k,v:51.2,p:BAT[k]}))).map(q=>({...q,n:Math.max(1,Math.ceil(req/q.e-.02))}));R.batM=c.reduce((a,b)=>b.n*b.p<a.n*a.p?b:a);R.batN=R.batM.n;R.batK=R.batN*R.batM.e}}
  const u1=Math.min(gd,dayL),u2=bat?Math.min((gd-u1)*.95,(R.batK||0)*s.dod/100*.95,night):0;
  R.direct=u1*30;R.viaBat=u2*30;R.surplus=Math.max(0,(gd-u1-u2/.95)*30);R.buy=Math.max(0,R.kwh-R.direct-R.viaBat);
  R.save=off?0:billOf(R.kwh,s)-billOf(R.buy,s)+Math.min(R.surplus,.5*R.gen)*s.sell;R.bill0=billOf(R.kwh,s);
@@ -423,9 +427,9 @@ function calc(s){
  const B=[];let cat='';const add=(id,n,d,q,u,p,src)=>{if(q>0)B.push({id,cat,n,d,q,u,p:Math.round(p),src})};
  const mm=A=>A*7500+4000,cbp=I=>I<=63?(I<=32?180e3:260e3):I<=125?700e3:I<=250?1.8e6:4.5e6,poles=ph==3?4:2;
  cat='Thiết bị chính';
- add('pv','Tấm pin mặt trời '+nf(s.W)+' W',`Voc ${nf(s.Voc,2)} V, Isc ${nf(s.Isc,2)} A, ${s.pl} × ${s.pw} × ${s.pt} mm`,N,'tấm',s.W*4050,s.pv!='x');
- add('inv'+(bat?'h':'g')+ph+'_'+sp.kw,`Inverter ${off?'độc lập/hybrid':bat?'hybrid':'hòa lưới'} ${nf(sp.kw,1)} kW ${ph} pha`,`DC tối đa ${sp.v} V, MPPT ${sp.lo}–${sp.hi} V, ${sp.m} MPPT, Isc từ ${nf(Math.ceil(Math.max(1,Math.ceil(Sn/r.units))*s.Isc))} A mỗi MPPT`,K,'bộ',sp.p||sp.kw*4e6,sp.src);
- if(R.batN)add('bat'+R.batM.k,`Pin lưu trữ LiFePO4 ${nf(+R.batM.k,2)} kWh`,'51,2 V, có BMS, giao tiếp CAN/RS485 với inverter',R.batN,'khối',BAT[R.batM.k],1);
+ add('pv','Tấm pin mặt trời '+(cust(s)&&s.pvName?s.pvName+' ':'')+nf(s.W)+' W',`Voc ${nf(s.Voc,2)} V, Isc ${nf(s.Isc,2)} A, ${s.pl} × ${s.pw} × ${s.pt} mm`,N,'tấm',s.W*4050,s.pv!='x');
+ add('inv'+(bat?'h':'g')+ph+'_'+sp.kw,`Inverter ${man(s)&&s.invName?s.invName+' ':''}${off?'độc lập/hybrid':bat?'hybrid':'hòa lưới'} ${nf(sp.kw,1)} kW ${ph} pha`,`DC tối đa ${sp.v} V, MPPT ${sp.lo}–${sp.hi} V, ${sp.m} MPPT, Isc từ ${nf(Math.ceil(Math.max(1,Math.ceil(Sn/r.units))*s.Isc))} A mỗi MPPT`,K,'bộ',sp.p||sp.kw*4e6,sp.src);
+ if(R.batN){const q=R.batM,x=q.k=='x';add('bat'+q.k,`Pin lưu trữ ${x?s.batName||'theo datasheet':'LiFePO4'} ${nf(q.e,2)} kWh`,`${nf(q.v,1)} V, có BMS, giao tiếp CAN/RS485 với inverter`,R.batN,'khối',q.p,x?0:1)}
  if(!bat)add('meter'+ph,`Công tơ bám tải ${ph} pha kèm CT`,'Chống phát ngược, đúng loại inverter hỗ trợ',1,'bộ',ph==3?3419e3:1709e3,1);
  cat='Khung giá đỡ';const G=R.groups.length,FT=k=>per.reduce((a,z)=>a+(z.kind==k?z.feet:0),0),Gm=per.reduce((a,z)=>a+(z.kind=='mini'?z.groups.length:0),0),nL=+s.lines||3,fT=FT('ton'),fK=FT('klip'),fM=FT('ngoi');
  add('mini','Mini rail nhôm 32 × 40, dài 200 mm','Mỗi điểm kẹp một cái, bắn vào sóng dương, tôn dày từ 0,5 mm',R.mini,'cái',35000,1);add('mscrew','Vít tự khoan inox có long đen cao su','4 vít mỗi mini rail',Math.ceil(R.mini*4*1.05),'cái',3000,0);
@@ -444,10 +448,10 @@ function calc(s){
  add('mc4','Đầu nối MC4','Đực và cái, 2 cặp mỗi chuỗi, thêm chỗ chuyển dãy và 2 cặp dự phòng',R.mc4,'cặp',50000,1);
  add('mcbdc'+R.cbDC,`Aptomat DC 2P ${R.cbDC} A`,`Loại DC không phân cực, từ ${vdc} V DC trở lên, mỗi chuỗi một cái`,Sn,'cái',vdc>600?380000:280000,0);
  const usedM=Math.min(Sn,r.units);add('spddc',`Chống sét lan truyền DC ${vdc<=600?600:vdc} V`,'Type 2, 40 kA, mỗi MPPT một bộ',usedM,'bộ',450000,0);
- if(R.batN){const ib=sp.kw*1000/.95/48,C=[[16,90],[25,120],[35,150],[50,185],[70,235],[95,285],[120,330]];let sets=1;while(ib/sets>330)sets++;const c=C.find(x=>x[1]>=ib/sets)[0];R.ib=ib;
+ if(R.batN){const ib=sp.kw*1000/.95/(R.batM.v*.9375),C=[[16,90],[25,120],[35,150],[50,185],[70,235],[95,285],[120,330]];let sets=1;while(ib/sets>330)sets++;const c=C.find(x=>x[1]>=ib/sets)[0];R.ib=ib;
   add('bc'+c,`Cáp pin lưu trữ 1 × ${c} mm²`,`Đồng mềm, đỏ và đen, dòng tới ${nf(ib)} A mỗi inverter`,Math.ceil(2*sets*s.dBat*K+1.2*(R.batN-1)),'m',mm(c),0);
   add('cos'+c,`Đầu cos đồng ${c} mm²`,'Kèm ống co nhiệt',4*sets*K+4*(R.batN-1),'cái',15000,0);
-  add('mccbdc','Aptomat hoặc cầu chì DC cho pin '+(up(CB,1.1*ib)||1000)+' A','2P, từ 80 V DC trở lên',K,'cái',ib>250?2.2e6:1.3e6,0)}
+  add('mccbdc','Aptomat hoặc cầu chì DC cho pin '+(up(CB,1.1*ib)||1000)+' A',`2P, từ ${nf(Math.max(80,Math.ceil(R.batM.v*1.2/10)*10))} V DC trở lên`,K,'cái',ib>250?2.2e6:1.3e6,0)}
  cat='Phần điện AC và tủ điện';
  add('ac'+ph+R.acA,`Cáp đồng ${ph==3?4:2} × ${nf(R.acA,1)} mm²`,'Cu/XLPE/PVC, từ inverter đến tủ điện tổng',Math.ceil(s.dAC*sf*(bat&&!off?2:1)*K),'m',(ph==3?4:2)*R.acA*5500+6000,0);
  add('mcbac'+ph+R.cbAC,`Aptomat AC ${poles}P ${R.cbAC} A`,bat&&!off?'Đường lưới vào và đường tải ra của mỗi inverter':'Đầu ra mỗi inverter',(bat&&!off?2:1)*K,'cái',cbp(R.cbAC)*(ph==3?2:1),0);
@@ -482,7 +486,7 @@ function calc(s){
  const q=R.kwp/R.kw;ck(q<=s.dcac*1.03?'ok':'bad',`Tấm pin bằng ${nf(q,2)} lần công suất inverter, mức cho phép ${nf(s.dcac,2)}.`);
  ck(R.dcDrop<=s.vdDC?'ok':'warn',`Sụt áp DC ${nf(R.dcDrop,2)}% với dây ${R.dcA} mm².`);
  ck(R.acDrop<=s.vdAC&&R.acI>=R.cbAC?'ok':'bad',R.acI>=R.cbAC?`Sụt áp AC ${nf(R.acDrop,2)}% với dây ${nf(R.acA,1)} mm².`:'Dòng AC quá lớn cho một sợi cáp. Cần thiết kế tủ gom riêng.');
- if(R.batN){const p=R.batK*.5;ck(p>=s.peak?'ok':'warn',`Pin xả êm (0,5C) được ${nf(p,1)} kW, tải lớn nhất ${nf(s.peak,1)} kW.${p<s.peak?' Kiểm tra dòng xả tối đa của pin hoặc thêm khối.':''}`)}
+ if(R.batN){const q=R.batM,p=q.i?R.batN*q.v*q.i/1000:R.batK*.5;if(q.v>60)ck('warn',`Pin ${nf(q.v)} V là pin cao áp, chỉ dùng với inverter hybrid cao áp có dải điện áp pin phù hợp.`);ck(p>=s.peak?'ok':'warn',`${q.i?'Pin xả tối đa':'Pin xả êm (0,5C)'} được ${nf(p,1)} kW, tải lớn nhất ${nf(s.peak,1)} kW.${p<s.peak?' Kiểm tra dòng xả tối đa của pin hoặc thêm khối.':''}`)}
  if(!off&&R.kwh>0&&R.surplus>.3*R.gen)ck('warn',`Khoảng ${nf(R.surplus/R.gen*100)}% điện làm ra bị dư. Có thể giảm số tấm${bat?' hoặc thêm pin':' hoặc dùng hệ có pin'}.`);
  if(off&&R.gen<R.kwh)ck('bad','Điện làm ra không đủ cho nhu cầu của hệ độc lập.');
  R.load=N*s.kg;return R}
@@ -798,7 +802,7 @@ const num=t=>{t=String(t).trim();return parseFloat(t.replace(/\./g,'').replace('
 document.addEventListener('input',e=>{const id=e.target.id,d=DEFN[id];if(!d)return;const v=e.target.value;
  if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape')reshape(o);if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat(v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
   if(['nWant','iM','iS'].includes(id))x=Math.max(1,Math.round(x));e.target.removeAttribute('aria-invalid');S[id]=x;if(['rl','rw','top','tl'].includes(id))S.fix=true;if(BIG.has(id)){e.target.value=nf(x)}}
- if(id=='pv'&&PV[v]){Object.assign(S,PV[v]);fill()}
+ const own={W:'pvName',iKW:'invName',bE:'batName'}[id];if(own)S[own]='';if(id=='pv'&&PV[v]){Object.assign(S,PV[v]);fill()}
  render()});
 document.addEventListener('change',e=>{const id=e.target.id;if(DEFN[id]){if(typeof DEFN[id][2]!='object'){e.target.value=BIG.has(id)?nf(S[id]):S[id];e.target.removeAttribute('aria-invalid')}return}
  const m=/^([qpn])_(.+)$/.exec(id);if(!m)return;const b=LIST.find(b=>b.id==m[2]);if(!b)return;
@@ -813,6 +817,114 @@ $('bUndo').onclick=()=>{O={};render();say('Đã trả số lượng và đơn gi
 let arm=0;$('bReset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Bấm lần nữa để xóa hết';setTimeout(()=>{arm=0;e.target.textContent='Nhập lại từ đầu'},4000);return}arm=0;e.target.textContent='Nhập lại từ đầu';S={...DEF};O={};X=[];dropPhoto();fill();render();say('Công trình đang mở đã về số liệu ví dụ.')};
 $('bCopy').onclick=async()=>{const t=[['Vật tư','Quy cách','Số lượng','Đơn vị','Đơn giá','Thành tiền'],...LIST.map(b=>[b.n,b.d,nf(b.q,2),b.u,nf(b.p),nf(b.q*b.p)]),['Tổng dự toán','','','','',nf(TOT)]].map(r=>r.join('\t')).join('\n');
  try{await navigator.clipboard.writeText(t);say('Đã sao chép. Dán được vào Excel, Google Sheets hoặc Zalo.')}catch(e){say('Trình duyệt không cho sao chép. Hãy bôi đen bảng rồi nhấn Ctrl+C.')}};
+// ---------- đọc datasheet PDF: gom chữ thành dòng, tìm hàng theo tên thông số rồi ghép với cột của từng mã
+const PDFV='6.4.299',PDFD=['./pdfjs/',`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFV}/`];
+let PDFJS=null;
+const pdfLib=async()=>{if(PDFJS)return PDFJS;let er;
+ for(const[i,d]of PDFD.entries()){if(!i&&location.protocol=='file:')continue;const p=i?d+'legacy/build/pdf':d+'pdf',x=i?'.min.mjs':'.min.js';
+  try{const l=await import(new URL(p+x,document.baseURI).href);globalThis.pdfjsWorker=await import(new URL(p+'.worker'+x,document.baseURI).href);return PDFJS={l,cm:new URL(i?d+'cmaps/':d,document.baseURI).href}}catch(e){er=e}}
+ throw er};
+// tên thông số dài bị ngắt thành hai dòng, số nằm giữa hai dòng đó: ghép tên lại với hàng số
+const unwrap=L=>L.map((l,i)=>{const p0=L[i-1],q0=L[i+1],lone=q=>q&&!q.t.includes('\t')&&Math.abs(q.x[0]-l.x[0])<6&&Math.abs(q.y-l.y)<1.35*l.h&&q.t.length<34;
+ if(/^[^\t]*[^\W\d_]{3}[^\t]*\t[^\t]*\d/.test(l.t)&&lone(p0)&&lone(q0)&&/^[(a-z]/.test(q0.t.trim())){const a=p0.t.trim()+' ',k=l.t.indexOf('\t'),c=' '+q0.t.trim();return{...l,t:a+l.t.slice(0,k)+c+l.t.slice(k),x:[...Array(a.length).fill(l.x[0]),...l.x.slice(0,k),...Array(c.length).fill(l.x[k-1]),...l.x.slice(k)]}}
+ const n=/[^\t]*\d/.exec(l.t);if(!n||/[^\W\d_]{3}[^\t]*\t/.test(l.t.slice(0,n.index+1))||/^[^\t]*[^\W\d_]{3}[^\t]*\d/.test(l.t.slice(n.index))&&!/^\s*recommend/i.test(l.t.slice(n.index)))return l;const X=l.x[n.index];
+ const lab=q=>{if(!q||Math.abs(q.y-l.y)>1.15*l.h)return null;let o=null;for(const m of q.t.matchAll(/[^\t]+/g))if(/[a-z]{1,}/i.test(m[0])&&q.x[m.index+m[0].length-1]<X)o={t:m[0].trim(),x:q.x[m.index]};return o},a=lab(L[i-1]),b=lab(L[i+1]);
+ if(!a||!b||Math.abs(a.x-b.x)>60)return l;const t=a.t+' '+b.t+'\t';return{...l,t:t+l.t,x:[...Array(t.length).fill(a.x),...l.x]}});
+const linesOf=(items,pg)=>{const it=items.filter(i=>i.str&&i.str.trim()&&Math.abs(i.transform[1])<.1*Math.abs(i.transform[0]||1)).map(i=>({s:i.str.normalize('NFKC').replace(/[‐‑‒–—−]/g,'-').replace(/[∼～]/g,'~'),x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||8})).sort((a,b)=>b.y-a.y||a.x-b.x),L=[];
+ for(const i of it){const l=L.slice(-6).find(l=>Math.abs(l.y-i.y)<.38*Math.min(l.h,i.h));l?l.i.push(i):L.push({y:i.y,h:i.h,i:[i]})}
+ return unwrap(L.map(l=>{let t='',x=[],end=null;for(const i of l.i.sort((a,b)=>a.x-b.x)){if(end!=null){const g=i.x-end,c=g>1.1*i.h?'\t':g>.14*i.h?' ':'';if(c&&!/\s$/.test(t)){t+=c;x.push(end)}}
+  for(let k=0;k<i.s.length;k++){t+=i.s[k];x.push(i.x+i.w*(k+.5)/i.s.length)}end=Math.max(end??-1e9,i.x+i.w)}return{pg,y:l.y,h:l.h,t,x}}))};
+const readPdf=async file=>{const{l,cm}=await pdfLib(),task=l.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:cm,cMapPacked:true,useSystemFonts:true,isEvalSupported:false,useWasm:false,verbosity:0});
+ try{const d=await task.promise,out=[];for(let p=1;p<=Math.min(d.numPages,12);p++)out.push(...linesOf((await(await d.getPage(p)).getTextContent()).items,p));return out}finally{task.destroy()}};
+const pnum=t=>{t=t.replace(/\s/g,'');return+(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)?t.replace(/,/g,''):t.replace(',','.'))};
+const mid=(l,a,b)=>(l.x[a]+l.x[b-1])/2,blank=t=>t.replace(/\([^)]*\)/g,m=>' '.repeat(m.length));
+// các hàng có tên thông số: kind, x của tên, phần chữ đứng sau tên
+const rowsOf=(L,defs)=>{const out=[];L.forEach((l,li)=>{const hit=[];let at=0;for(const m of l.t.matchAll(/[^\t]+/g)){for(const[k,re,no]of defs){const h=re.exec(m[0]);if(h&&!(no&&no.test(m[0]))){hit.push({k,a:m.index+h.index,e:m.index+h.index+h[0].length});break}}}
+ hit.forEach((h,i)=>out.push({k:h.k,l,li,x:l.x[h.a],a:h.e,b:hit[i+1]?.a??l.t.length}))});return out};
+const cells=(r,re,f)=>[...blank(r.l.t).slice(r.a,r.b).matchAll(re)].map(m=>({v:f(m),x:mid(r.l,r.a+m.index,r.a+m.index+m[0].length)})).filter(c=>c.v!=null);
+const NUM=/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])|(?<![\d.,])\d+(?:[.,]\d+)?(?!\s*%)/g;
+// ghép m ô (có thể gộp nhiều cột) vào n cột: chia đoạn liền nhau sao cho tâm đoạn sát tâm ô nhất
+const spread=(c,X)=>{const n=X.length,m=c.length;if(!m)return X.map(()=>null);if(m==1)return X.map(()=>c[0].v);if(m>n){return X.map(x=>c.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a).v)}if(m==n)return c.map(q=>q.v);
+ const D=[[0]],P=[[]];for(let i=1;i<=n;i++){D[i]=[1e9];P[i]=[]}for(let j=1;j<=m;j++){D[0][j]=1e9;for(let i=1;i<=n;i++){D[i][j]=1e9;let s=0;for(let k=i-1;k>=j-1;k--){s+=X[k];const v=D[k][j-1]+Math.abs(s/(i-k)-c[j-1].x);if(v<D[i][j]){D[i][j]=v;P[i][j]=k}}}}
+ const o=[];let i=n;for(let j=m;j;j--){const k=P[i][j];for(let q=k;q<i;q++)o[q]=c[j-1].v;i=k}return o};
+const toks=L=>[...new Set([...L.flatMap(l=>l.t.split(/[\s,;|]+/)),...L.flatMap(l=>l.t.split('\t').map(t=>t.trim()).filter(t=>/ /.test(t)&&!/[-\/] /.test(t)&&t.length<26&&t.split(' ').length<4&&/^[A-Z]/.test(t)))].map(t=>t.replace(/[-/]+$/,'')))].filter(t=>t.length>4&&t.length<34);
+// tên mã lấy từ hàng tiêu đề có đủ ô thẳng cột
+const colNames=(L,X)=>{const w=X.length>1?Math.min(...X.slice(1).map((x,i)=>Math.abs(x-X[i])))*.35:0;for(const l of L){const g=[...l.t.matchAll(/[^\t]+/g)].map(m=>({t:m[0].trim(),x:mid(l,m.index,m.index+m[0].length)})),isN=t=>t.length>3&&t.length<32&&/[A-Z]/.test(t)&&/\d/.test(t)&&!/^[\d.,+/~ -]+\s*[a-zA-Z%°]*$/.test(t)&&!/[:;%°]|\b(IEC|ISO|IP\d|EN)\b/.test(t);
+ if(X.length==1){if(g.length==2&&/^(product\s*|battery\s*)?(model|type|module)|^type desig|main param/i.test(g[0].t)&&isN(g[1].t))return[g[1].t];continue}
+ const o=X.map(x=>g.find(q=>Math.abs(q.x-x)<w&&isN(q.t))?.t.replace(/[-/ ]+$/,''));if(o.every(Boolean)&&new Set(o).size>1)return o}return X.map(()=>'')};
+const PVD=[['T',/co?eff|koef|%\s*\/?\s*°?\s*[C℃K]|°\s*C|℃/i],['Vmp',/v\s*mpp?\b|\bu\s*mpp|voltage\s*(at|@)\s*(max|pmax|mpp)|(max\w*|optimum|mpp)[\s\w.-]*(power|operating)?[\s\w]*voltage|maximum\s*power\s*voltage/i,/system/i],['Imp',/i\s*mpp?\b|current\s*(at|@)\s*(max|pmax|mpp)|(optimum|mpp)[\s\w.-]*current|max\w*\.?\s*power\s*current/i],['Voc',/v\s*oc\b|u\s*oc\b|open[\s-]*circuit|leerlauf/i],['Isc',/i\s*sc\b|short[\s-]*circuit|kurzschluss/i,/rating/i],
+ ['W',/p\s*max\b|p\s*nom\b|p\s*mpp\b|\bp\s*m\b|nennleistung|(max\w*\.?|peak|rated|nominal|nom\.)[\s\w.-]*(power|output)|power\s*(output|level|class)|công suất/i,/toleran|degrad|warrant|guarant|voltage|current|system|fuse|±|bifacial gain/i]];
+const pvModels=(L,W)=>{const T=toks(L);return W.map(w=>{const re=new RegExp('^[A-Z][A-Za-z0-9.\\-/]*?(?<!\\d)'+w+'(?!\\d)(?!W?p?$)(?!/\\d)[A-Za-z0-9().\\-/]*$'),a=T.filter(t=>re.test(t)&&!/pdf|www/i.test(t)).sort((a,b)=>b.length-a.length)[0];if(a)return a;const x=T.find(t=>/^[A-Z]{2,}[\w-]*XXX/.test(t));return x?x.replace('XXX',w):''})};
+const goodPV=(w,v,i,oc,sc)=>w>=80&&w<=800&&Math.abs(v*i/w-1)<.02&&oc>v*1.08&&oc<v*1.4&&sc>i*1.005&&sc<i*1.25;
+const readPV=L=>{const R=rowsOf(L,PVD),B=[];
+ for(const p of R.filter(r=>r.k=='W')){const W=cells(p,NUM,m=>{const v=pnum(m[0]);return v>=80&&v<=800?v:null});if(!W.length)continue;const next=R.find(r=>r.k=='W'&&r.li>p.li+2&&Math.abs(r.x-p.x)<110&&cells(r,NUM,m=>{const v=pnum(m[0]);return v>=80&&v<=800?v:null}).length)?.li??1e9,g={};
+  for(const k of['Vmp','Imp','Voc','Isc']){const c=R.filter(r=>r.k==k&&r.l.pg==p.l.pg&&Math.abs(r.x-p.x)<130&&r.li>p.li-4&&r.li<Math.min(next,p.li+40)).map(r=>({r,n:cells(r,NUM,m=>pnum(m[0]))})).filter(c=>c.n.length).sort((a,b)=>Math.abs(a.r.li-p.li)-Math.abs(b.r.li-p.li));g[k]=c[0]?.n||[]}
+  const step=W.length>1?Math.min(...W.slice(1).map((q,i)=>q.x-W[i].x)):0,near=(n,q)=>{if(!step)return n[0]?.v;const c=n.reduce((a,b)=>!a||Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a,null);return c&&Math.abs(c.x-q.x)<step*.5?c.v:NaN};
+  const c=W.map(q=>({W:q.v,Vmp:near(g.Vmp,q),Imp:near(g.Imp,q),Voc:near(g.Voc,q),Isc:near(g.Isc,q)})).filter(o=>goodPV(o.W,o.Vmp,o.Imp,o.Voc,o.Isc));if(c.length)B.push(c)}
+ // bảng xoay ngang: mỗi dòng là một mã
+ let T=[];for(const l of L){if(/gain/i.test(l.t))continue;const n=[...l.t.matchAll(NUM)].map(m=>pnum(m[0]));for(let i=0;i+4<n.length;i++){const[w,a,b,c,d]=n.slice(i,i+5);if(goodPV(w,a,b,c,d))T.push({W:w,Vmp:a,Imp:b,Voc:c,Isc:d});else if(goodPV(w,c,d,a,b))T.push({W:w,Voc:a,Isc:b,Vmp:c,Imp:d})}}{const five=T.filter(o=>o.W%5==0),nm=pvModels(L,five.map(o=>o.W)),k=five.filter((o,i)=>nm[i]);T=k.length?k:five.length?five:T}if(T.length)B.push(T);
+ // STC và NOCT xen kẽ: cột sau bằng khoảng 3/4 cột trước là NOCT
+ const N=B.map(b=>b.filter((o,i)=>!(i&&o.W/b[i-1].W>.7&&o.W/b[i-1].W<.8))),five=b=>b.every(o=>o.W%5==0);let b=N.find(b=>b.length&&five(b))||!L.some(l=>/NOCT|NMOT|800\s*W/i.test(l.t))&&N.find(b=>b.length);if(!b)return null;
+ b=b.filter((o,i)=>b.findIndex(q=>q.W==o.W)==i).sort((a,b)=>a.W-b.W);const all=L.map(l=>l.t.replace(/\t/g,'  ')),E={};
+ let m;for(const t of all)if(!E.pl&&(m=/(\d,?\d{3}|\d{3})(?:\s*±\s*\d+)?\s*(?:mm)?\s*[x×*X]\s*(\d,?\d{3}|\d{3})(?:\s*±\s*\d+)?\s*(?:mm)?\s*[x×*X]\s*(\d{2}(?:\.\d)?)(?!\d)/.exec(t))){const[a,c,d]=m.slice(1).map(pnum);if(d>=20&&d<=60&&a<=3000&&c<=3000&&a>=300&&c>=300){E.pl=Math.max(a,c);E.pw=Math.min(a,c);E.pt=d}}
+ for(const t of all)if(!E.kg&&/weigh|gewicht|trọng lượng|khối lượng|peso|\bkgs?\b/i.test(t)&&!/pallet|packag|gross|container|box|per\s*m/i.test(t)&&(m=/(\d{1,2}(?:[.,]\d+)?)(?:\s*±\s*[\d.]+\s*%?)?\s*kgs?\b(?!\s*\/)/i.exec(t)||/weigh[^\d]{0,4}kg\)?\s*(\d{1,2}(?:[.,]\d+)?)(?!\d)/i.exec(t))){const k=pnum(m[1]);if(k>=5&&k<=60)E.kg=k}
+ const co=(re,lo,hi)=>{for(const t of all)for(const h of t.matchAll(re)){if(!/co?eff|koef|°\s*C|℃|\/\s*K\b/i.test(t)||/degrad|warrant|first year/i.test(t))continue;const v=/^[^-]{0,45}?-\s*(0[.,]\d{1,4})/.exec(t.slice(h.index+h[0].length));if(v){const q=-pnum(v[1]);if(q>=lo&&q<=hi)return q}}};
+ E.bV=co(/v\s*oc|u\s*oc|open[\s-]*circuit/gi,-.45,-.15);E.bP=co(/p\s*max|p\s*mpp|\bp\s*m\b|power|leistung/gi,-.55,-.2);
+ const M=pvModels(L,b.map(o=>o.W));return b.map((o,i)=>({name:M[i],lab:nf(o.W)+' W',v:{...o,...E}}))};
+const IND=[['iS',/strings?\s*(number\s*)?(per|\/|for each)\s*(each\s*)?mppt?|inputs?\s*per\s*mpp|strings\s*mpp|connectors?\s*per\s*mpp|(no|number|max)[\s\w.]*input\s*strings/i],['iM',/(no|number|qty|quantity|numbers)[\s.]*(of)?[\s\w]*mpp|mpp(t|\s)*\s*(trackers?|number|quantity|qty)/i,/current|voltage|efficien|power/i],['R',/mpp(t|\s)*[\s\w.()]*(voltage|range)|(operating|working)\s*voltage\s*range|voltage\s*range\s*(of|for)?\s*mpp/i,/full|rated load|nominal power|batter|grid|current/i],
+ ['iI',/short[\s-]*circuit\s*(input\s*)?current|\bi\s*sc\b/i,/output|\bac\b|batter|grid|protect/i],['iI2',/max\w*\.?[\s\w.()]*(pv|dc)?\s*input\s*current|max\w*\.?\s*(pv|dc)\s*current|input\s*current[\s\w]*(per|\/)?\s*mpp/i,/batter|charg|\bac\b|grid|gen/i],['iV',/max\w*\.?[\s\w.]*(input|dc|pv|open)[\s\w.-]*voltage/i,/start|mpp|batter|rated|nominal|output/i],
+ ['P',/(rated|nominal)[\s\w./-]*(output|ac|active|grid)[\s\w./-]*power|(rated|nominal)\s*(active\s*)?power|\bac\s*(output\s*)?rated\s*power/i,/(?<!\/)input(?!\/)|batter|charg|apparent|factor|pv|\bdc\b|peak|gen|voltage|current|^(?!.*\bac\b).*(back|\bups\b|\beps\b)/i]];
+const readINV=L=>{const R=rowsOf(L,IND),kw=r=>{const big=/\bw\b|\(w\)|\bva\b/i.test(r.l.t.slice(0,r.b))&&!/kw|kva/i.test(r.l.t);return cells(r,NUM,m=>{const v=pnum(m[0])/(big||pnum(m[0])>=300?1000:1);return v>=.3&&v<=500?v:null})};
+ const P=R.filter(r=>r.k=='P').map(r=>({r,c:kw(r)})).filter(q=>q.c.length)[0];if(!P||!R.some(r=>r.k=='R'||r.k=='iM'))return null;const X=P.c.map(c=>c.x),x0=P.r.x;
+ const pick=(k,re,f)=>{for(const r of R)if(r.k==k&&(X.length<2||Math.abs(r.x-x0)<130)){let c=cells(r,re,f);if(!c.length){const q=L[r.li+1];if(q&&q.pg==r.l.pg&&r.l.y-q.y<2*q.h&&!R.some(z=>z.li==r.li+1))c=cells({l:q,a:0,b:q.t.length},re,f)}if(c.length)return spread(c,X)}return X.map(()=>null)};
+ const list=/(?<![\d.])\d+(?:\.\d+)?(?:\s*A)?(?:\s*[+/*x×]\s*\d+(?:\.\d+)?)*(?!\s*[%V])/gi,nums=t=>t.match(/\d+(\.\d+)?/g).map(Number),amps=m=>{const t=m[0],n=nums(t),y=/[*x×]/i.test(t)&&n.length==2?[Math.max(...n)]:n,v=Math.min(...y);return v>=5&&v<=200?v:null};
+ const iv=pick('iV',NUM,m=>{const v=pnum(m[0]);return v>=100&&v<=1500?v:null}),rg=pick('R',/(\d{2,4})\s*V?\s*(?:-|~|÷|to|\.{2,3})\s*(\d{3,4})/gi,m=>+m[2]>+m[1]?[+m[1],+m[2]]:null),both=R.find(r=>(r.k=='iM'&&/string/i.test(r.l.t)||r.k=='iS')&&/string/i.test(r.l.t)&&/(no|number)[\s\w.]*mpp[\s\w.]*\/|trackers?\s*\//i.test(r.l.t)?/\d\s*\/\s*\d/.test(r.l.t):false);
+ let im,is;if(both){const l=both.l,j=l.t.lastIndexOf('racker'),c=cells({l,a:Math.max(both.a,j),b:l.t.length},/(\d{1,2})\s*\/\s*(\d(?:\s*\+\s*\d)*)/g,m=>[+m[1],Math.min(...nums(m[2]))]),q=spread(c,X);im=q.map(v=>v?.[0]);is=q.map(v=>v?.[1])}
+ const few=(hi)=>m=>{const v=Math.min(...nums(m[0]));return Number.isInteger(v)&&v>=1&&v<=hi?v:null};im=im?.some(Boolean)?im:pick('iM',list,few(30));is=is?.some(Boolean)?is:pick('iS',list,few(10));
+ const rv=()=>{for(const l of L){const m=/rated\s*(pv|dc)?\s*input\s*voltage.*?\(\s*\d{2,3}\s*[~-]\s*(\d{3,4})\s*\)/i.exec(l.t);if(m)return+m[2]}},ivx=iv.some(Boolean)?null:rv(),ii=pick('iI',list,amps),i2=pick('iI2',list,amps),T=toks(L);
+ const CN=colNames(L,X),o=P.c.map((c,i)=>{const k=String(c.v).replace('.','\\.'),re=new RegExp('(^|[^\\d.])'+k+'(\\.0)?K','i'),re2=new RegExp('[A-Z][-\\s]?'+Math.round(c.v*1000)+'(?!\\d)','i'),n=T.filter(t=>/[A-Z]{2}/.test(t)&&t.length>5&&!/pdf|www|kwh?$|\(/i.test(t)&&(re.test(t)||re2.test(t)||new RegExp('^'+Math.round(c.v*1000)+'[A-Z]').test(t))).sort((a,b)=>b.length-a.length)[0]||'',v={iKW:c.v};
+  if(iv[i]||ivx)v.iV=iv[i]||ivx;if(rg[i]){v.iLo=rg[i][0];v.iHi=rg[i][1]}if(im[i])v.iM=im[i];if(is[i])v.iS=is[i];if(ii[i])v.iI=ii[i];else if(i2[i]){v.iI=i2[i]}return{name:CN[i]||n,lab:nf(c.v,1)+' kW',v,note:!ii[i]&&i2[i]?'File không ghi dòng ngắn mạch, trang tạm lấy dòng vào tối đa.':''}});
+ return o.filter((q,i)=>o.findIndex(z=>z.lab==q.lab&&JSON.stringify(z.v)==JSON.stringify(q.v))==i)};
+const BTD=[['D',/depth\s*of\s*(dis)?charge|\bdod\b/i],['I2',/(nominal|recommend\w*|rated|standard|continuous)[\s\w./&-]*(dis\s*)?charg\w*[\s\w./&-]*current|(dis\s*)charg\w*\s*current[\s\w./&-]*(continuous|recommend|standard)/i,/peak|pulse|max/i],['I',/(max\w*\.?|continuous)[\s\w./&-]*(dis)\s*charg\w*[\s\w./&-]*current|max\w*\.?[\s\w./&-]*charg\w*[\s\w./&-]*current|(dis)charg\w*\s*current/i,/peak|pulse|\d+\s*(s|sec|min)\b/i],
+ ['V',/(nominal|rated|norminal)\s*(battery\s*|system\s*|dc\s*)?voltage/i,/charg|cell/i],['U',/usable[\s\w]*(energy|capacity)/i],['E',/(nominal|rated|total|battery|system|module|norminal)?\s*(battery\s*|module\s*|system\s*)?(energy|capacity)/i,/usable|cell|densit|retention|expan|scal|max|parallel|throughput|charg|cycle/i]];
+const readBAT=L=>{const R=rowsOf(L,BTD),full=r=>r.l.t.slice(0,r.b),raw=(r,re,f)=>[...r.l.t.slice(r.a,r.b).matchAll(re)].map(m=>({v:f(m),x:mid(r.l,r.a+m.index,r.a+m.index+m[0].length)})).filter(c=>c.v!=null),N='(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+|\\d+(?:[.,]\\d+)?)';
+ const en=r=>{const t=full(r),kw=/kwh/i.test(t),wh=/(?<!k)wh/i.test(t);if(!kw&&!wh)return[];const c=raw(r,new RegExp(N+'\\s*k?wh','gi'),m=>{const v=pnum(m[1])/(/kwh/i.test(m[0])?1:1000);return v>=.4&&v<=500?v:null});return c.length?c:/ah/i.test(t)?[]:raw(r,new RegExp(N+'(?!\\s*(%|°|V|A))','g'),m=>{const v=pnum(m[1])/(kw?1:1000);return v>=.4&&v<=500?v:null})};
+ const ah=r=>{const t=full(r);if(!/ah\b/i.test(t))return[];const c=raw(r,new RegExp(N+'\\s*ah','gi'),m=>pnum(m[1]));return c.length?c:/wh/i.test(t)?[]:raw(r,new RegExp(N+'(?!\\s*(%|°))','g'),m=>{const v=pnum(m[1]);return v>=10&&v<=2000?v:null})};
+ const first=(k,f)=>{for(const r of R)if(r.k==k){const c=f(r);if(c.length)return{r,c}}},Vr=first('V',r=>raw(r,new RegExp(N+'(?!\\s*(%|A|Ah|k?Wh)\\b)','g'),m=>{const v=pnum(m[1]);return v>=12&&v<=1500?v:null}));
+ const A=first('E',ah);let E=first('E',en)||first('U',en);if(!E&&!(A&&Vr))return null;if(!Vr&&!A)return null;const X=(E||A).c.map(c=>c.x),V=spread(Vr?.c||[],X),H=spread(A?.c||[],X),e=E?E.c.map(c=>c.v):X.map((_,i)=>V[i]*H[i]/1000);
+ const most=(k,f)=>R.filter(r=>r.k==k).map(r=>({r,c:f(r)})).filter(q=>q.c.length).sort((a,b)=>b.c[0].v-a.c[0].v)[0],I=spread((most('I',r=>raw(r,new RegExp(N+'(?!\\s*(%|V|°|C\\b|s\\b|min|sec))','g'),m=>{const v=pnum(m[1]);return v>=10&&v<=1000?v:null}))||first('I2',r=>raw(r,new RegExp(N+'(?!\\s*(%|V|°|C\\b|s\\b|min|sec))','g'),m=>{const v=pnum(m[1]);return v>=10&&v<=1000?v:null})))?.c||[],X),D=spread(first('D',r=>raw(r,/(\d{2,3})(?:\.\d)?\s*%?/g,m=>+m[1]>=20&&+m[1]<=100?+m[1]:null))?.c||[],X),T=toks(L);
+ const CN=colNames(L,X),o=e.map((k,i)=>{k=Math.round(k*100)/100;const v={bE:k};if(V[i])v.bVn=V[i];else if(H[i])v.bVn=Math.round(k*1e4/H[i])/10;if(I[i])v.bI=I[i];if(D[i])v.dod=D[i];
+  const c=[String(k),k.toFixed(1),String(Math.floor(k)),H[i]&&String(H[i])].filter(Boolean).map(q=>q.replace('.','\\.')),n=c.map(q=>T.filter(t=>/^[A-Z]{2}/i.test(t)&&/\d/.test(t)&&t.length>5&&!/pdf|www|^IEC|^UN\d|^EN\d|^UL|^IP|^RS|^ISO|wh$|ah$|[(:]/i.test(t)&&new RegExp('(^|[^\\d.])'+q+'(?!\\d)').test(t))[0]).find(Boolean)||'';return{name:CN[i]||n,lab:nf(k,2)+' kWh',v}});
+ return o.filter((q,i)=>q.v.bE>0&&o.findIndex(z=>z.lab==q.lab&&z.name==q.name&&z.v.bI==q.v.bI)==i)};
+const READ={pv:readPV,inv:readINV,bat:readBAT};
+// ---------- hết phần đọc datasheet
+const DSK={pv:['Tấm pin','tấm pin','g_pv'],inv:['Inverter','inverter','g_inv'],bat:['Pin lưu trữ','pin lưu trữ','g_bat']};
+const DSF={pv:['W','Voc','Vmp','Isc','Imp','pl','pw','pt','kg','bV','bP'],inv:['iKW','iV','iLo','iHi','iM','iS','iI'],bat:['bE','bVn','bI','dod']};
+let DS=null,dsWant='',dsRun=0;
+const dsVal=(k,v)=>nf(v,3)+(DEFN[k][2]?' '+DEFN[k][2]:'');
+const dsShow=()=>{const o=$('dsOut');if(!DS){o.innerHTML='';return}const m=DS.list[DS.i],miss=DSF[DS.kind].filter(k=>m.v[k]==null);
+ o.innerHTML=`<h3>${esc(DS.file)}: ${DSK[DS.kind][1]}</h3>${DS.turn?`<p>File này là datasheet ${DSK[DS.kind][1]}, trang chuyển sang mục đó.</p>`:''}${DS.list.length>1?`<label>File có ${DS.list.length} mã, chọn mã bạn dùng<div class="box"><select id="dsSel">${DS.list.map((q,i)=>`<option value="${i}"${i==DS.i?' selected':''}>${esc(q.name&&!q.name.includes(q.lab)?q.lab+', '+q.name:q.lab)}</option>`).join('')}</select></div></label>`:`<p><b>${esc([m.lab,m.name].filter(Boolean).join(', '))}</b></p>`}
+ <table><thead><tr><th>Thông số</th><th class="r">Trong file</th><th class="r">Đang dùng</th></tr></thead><tbody>${DSF[DS.kind].map(k=>`<tr><td>${DEFN[k][1]}</td><td class="r">${m.v[k]==null?'Không thấy':`<b>${dsVal(k,m.v[k])}</b>`}</td><td class="r">${dsVal(k,S[k])}</td></tr>`).join('')}</tbody></table>
+ <p>${miss.length?`Không thấy ${miss.map(k=>DEFN[k][1]).join(', ')} trong file, bạn cần tự nhập sau khi áp dụng. `:''}${esc(m.note||'')} So lại với file trước khi áp dụng.</p><div class="acts"><button type="button" class="main" id="dsOk">Áp dụng</button><button type="button" id="dsNo">Bỏ</button></div>`};
+const dsSay=t=>{$('dsMsg').textContent=t};
+const dsOpen=async(f,want)=>{if(!f)return;const run=++dsRun;DS=null;dsShow();$('dsBack').hidden=true;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return dsSay('Hãy chọn file PDF.');if(f.size>4e7)return dsSay('File quá lớn, hãy chọn file dưới 40 MB.');dsSay('Đang đọc file…');
+ let L;try{L=await readPdf(f)}catch(e){if(run==dsRun)dsSay(!PDFJS?'Không tải được bộ đọc PDF. Kiểm tra mạng rồi thử lại.':e?.name=='PasswordException'?'File có mật khẩu nên không đọc được.':'Không mở được file này, có thể file bị hỏng.');return}if(run!=dsRun)return;
+ if(L.reduce((a,l)=>a+l.t.length,0)<150)return dsSay('File này là ảnh chụp hoặc bản quét, không có chữ để đọc. Hãy tải bản PDF gốc từ trang của hãng, hoặc nhập số bằng tay.');
+ for(const k of[...new Set([want,'pv','inv','bat'])].filter(Boolean)){let l=null;try{l=READ[k](L)}catch(e){console.error(e)}if(!l)continue;
+  for(const q of l)for(const id in q.v){const d=DEFN[id],v=q.v[id];if(!d||!(v>=d[4]&&v<=d[5]))delete q.v[id]}
+  DS={kind:k,list:l,i:0,file:f.name,turn:!!want&&want!=k};dsSay('');dsShow();($('dsSel')||$('dsOk')).focus({preventScroll:true});return}
+ dsSay(want?`Không tìm thấy bảng thông số ${DSK[want][1]} trong file này. Hãy kiểm tra đúng file datasheet, hoặc nhập số bằng tay.`:'Không tìm thấy bảng thông số trong file này.')};
+let dsOld=null;
+$('dsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ds){dsWant=b.dataset.ds;$('dsFile').click()}
+ else if(b.id=='dsNo'){DS=null;dsShow();dsSay('')}
+ else if(b.id=='dsBack'){Object.assign(S,dsOld);b.hidden=true;fill();render();dsSay('Đã trả lại số trước đó.')}
+ else if(b.id=='dsOk'){const k=DS.kind,m=DS.list[DS.i],mode={pv:'pv',inv:'invMode',bat:'batMod'}[k],nm={pv:'pvName',inv:'invName',bat:'batName'}[k],v={...m.v};let ex='';dsOld=Object.fromEntries([...DSF[k],mode,nm].map(i=>[i,S[i]]));
+  if(k=='bat'&&v.bI==null){v.bI=Math.round((v.bE||S.bE)*500/(v.bVn||S.bVn));ex=` File không ghi dòng xả, trang tạm lấy 0,5C là ${v.bI} A.`}
+  Object.assign(S,v,{[mode]:'x',[nm]:m.name});const miss=DSF[k].filter(i=>v[i]==null);DS=null;fill();render();dsShow();$('dsBack').hidden=false;$(DSK[k][2]).closest('details').open=true;
+  dsSay(`Đã điền thông số ${DSK[k][1]} ${m.name||m.lab}.${ex}${miss.length?` Còn phải tự nhập: ${miss.map(i=>DEFN[i][1]).join(', ')}.`:''}${k=='bat'&&!st(S)?' Loại hệ thống đang là Hòa lưới, không pin, nên pin chưa được tính.':''}`)}});
+$('dsBox').addEventListener('change',e=>{if(e.target.id=='dsFile'){dsOpen(e.target.files[0],dsWant);e.target.value=''}else if(e.target.id=='dsSel'){DS.i=+e.target.value;dsShow();$('dsSel').focus({preventScroll:true})}});
+for(const n of['dragover','dragleave','drop'])$('dsBox').addEventListener(n,e=>{e.preventDefault();$('dsBox').classList.toggle('over',n=='dragover');if(n=='drop')dsOpen(e.dataTransfer.files[0],'')});
 // ---------- file .xlsx (zip không nén)
 function xlsx(){const te=new TextEncoder(),ct=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=ct[(c^x)&255]^(c>>>8);return~c>>>0};
  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
