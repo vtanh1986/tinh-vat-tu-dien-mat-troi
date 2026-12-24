@@ -13,7 +13,7 @@
   },
   "vars": {
     // Mã công khai của Google (không phải mật khẩu)
-    "GOOGLE_CLIENT_ID": ""
+    "GOOGLE_CLIENT_ID": "939149070021-cklmkvc7lj632t9vjcqfb10savnhll80.apps.googleusercontent.com"
   },
   "d1_databases": [
     {
