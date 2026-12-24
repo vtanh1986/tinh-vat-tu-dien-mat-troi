@@ -75,15 +75,7 @@ h3.sec{margin:22px 0 10px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-botto
 #frame{position:relative}#shot.pick,#shot.pick *{cursor:crosshair!important}
 #ask{position:absolute;z-index:2;width:236px;padding:12px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:8px}#ask .acts{margin-top:10px}#ask button{padding:0 14px}
 #pickTip{position:absolute;left:8px;top:8px;right:8px;margin:0;padding:9px 12px;background:#1b1614;color:#fff;border-radius:6px;font-size:15px;font-weight:500;pointer-events:none;max-width:none}
-.sg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:16px}@media(max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}}
-#geoF{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#geoF label{flex:1 1 260px}#geoMsg{font-size:14px;margin:8px 0;max-width:none}
-#map{position:relative;height:420px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#e6e2dc;touch-action:none}#map:focus-visible{outline:3px solid var(--pv);outline-offset:2px}@media(max-width:660px){#map{height:330px}}
-#mapT{position:absolute;inset:0}#mapT img{position:absolute;max-width:none;pointer-events:none;user-select:none}#mapS{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#mapS .hs{cursor:move}
-#mapMsg{position:absolute;left:10px;top:10px;right:70px;margin:0;padding:8px 12px;background:#1b1614;color:#fff;border-radius:6px;font-size:14px;pointer-events:none}.mz{position:absolute;right:8px;bottom:34px;display:grid;gap:6px}.mz button{width:44px;padding:0;font-size:22px;background:#fff;color:#1b1614;border-color:#1b1614}
-#osm{position:absolute;right:0;bottom:0;padding:3px 8px;font-size:12px;background:rgba(255,255,255,.88);color:#1b1614}
-.az{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px;align-items:center;margin-top:16px}.az label{grid-column:1/-1;font-weight:700}.az .box{margin:0}input[type=range]{width:100%;min-height:36px;margin:0;accent-color:var(--pv)}#azP{margin-top:6px}
-#shotEd{margin-top:12px}
-html{overflow-anchor:none}#menu,#fl{-webkit-user-select:none;user-select:none}#fl{position:absolute;z-index:8;display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:max-content;max-width:calc(100vw - 8px);padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.3)}#fl[hidden]{display:none}#fl b{padding:0 6px;font-size:14px}#fl button{min-height:40px;padding:0 12px;font-size:14px}#menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}#menu p{margin:0;padding:6px 12px;font-size:14px;font-weight:700}#menu{max-height:calc(100vh - 8px);overflow:auto}@media(hover:hover){#menu button{min-height:36px}}#menu{position:fixed;z-index:9;min-width:180px;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#shotEd{margin-top:12px}html{overflow-anchor:none}#menu,#fl{-webkit-user-select:none;user-select:none}#fl{position:absolute;z-index:8;display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:max-content;max-width:calc(100vw - 8px);padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.3)}#fl[hidden]{display:none}#fl b{padding:0 6px;font-size:14px}#fl button{min-height:40px;padding:0 12px;font-size:14px}#menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}#menu p{margin:0;padding:6px 12px;font-size:14px;font-weight:700}#menu{max-height:calc(100vh - 8px);overflow:auto}@media(hover:hover){#menu button{min-height:36px}}#menu{position:fixed;z-index:9;min-width:180px;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 #menu button{display:block;width:100%;text-align:left;border:0;border-radius:5px}#menu button:hover,#menu button:focus-visible{background:var(--soft)}
 #badge{position:absolute;left:8px;top:8px;margin:0;padding:5px 10px;background:#17683a;color:#fff;border-radius:6px;font-size:14px;font-weight:700;pointer-events:none}
 #rul{list-style:none;margin:0 0 14px;padding:0}#rul li{display:grid;grid-template-columns:minmax(0,1fr) 116px auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0;font-size:15px}#rul .box{margin:0}
@@ -179,23 +171,6 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
   </div>
 </section>
 
-<section class="band soft noprint" id="mapBand">
-  <h2>Vị trí nhà trên bản đồ</h2>
-  <p class="mute">Ghim nhà rồi xoay cho khớp bản đồ, trang tự lấy hướng từng mái để tính sản lượng.</p>
-  <div class="sg">
-    <div>
-      <div id="map" tabindex="0" role="group" aria-label="Bản đồ vị trí nhà. Phím mũi tên để dời, dấu cộng và trừ để phóng to, thu nhỏ"><div id="mapT"></div><svg id="mapS"></svg><p id="mapMsg" hidden></p><div class="mz"><button type="button" id="mapI" aria-label="Phóng to">+</button><button type="button" id="mapO" aria-label="Thu nhỏ">−</button></div><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-      <div class="acts" style="margin-top:10px"><button type="button" id="mapC"></button><button type="button" id="mapH"></button></div>
-    </div>
-    <div>
-      <form id="geoF" autocomplete="off"><label>Tọa độ, link Google Maps hoặc địa chỉ<div class="box"><input id="geoQ" type="text" maxlength="600" placeholder="Ví dụ 18.67960, 105.68133"></div></label><button class="main">Tìm</button><button type="button" id="geoMe">Chỗ tôi đang đứng</button></form>
-      <p id="geoMsg" role="status"></p>
-      <div class="az"><label for="azR" id="azT"></label><input type="range" id="azR" step="1"><div class="box"><input type="number" id="azN" inputmode="decimal" step="any" aria-labelledby="azT"><span>°</span></div></div>
-      <p class="mute" id="azP"></p>
-    </div>
-  </div>
-</section>
-
 <section class="band two">
   <div><h2>Kiểm tra kỹ thuật</h2><p id="ckSum"></p><ul id="checks"></ul></div>
   <div><h2>Điện làm ra mỗi tháng</h2><div id="flow"></div><div class="money" id="money"></div><div class="strW"><h3 class="sec">Chia chuỗi cho từng inverter</h3><table id="strT"></table></div></div>
@@ -247,7 +222,6 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
     <li>Xà gồ, cầu phong: ray đặt vuông góc thì chân chỉ nằm ở chỗ ray cắt thanh đỡ; ray đặt song song thì hàng ray được dời về thanh gần nhất trong vùng của nó. Hãy đo khoảng cách thật trên mái rồi nhập ở phần Các mái sẽ lắp.</li>
     <li>Dây được chọn theo dòng tải và sụt áp; aptomat lấy từ 1,25 lần dòng làm việc trở lên. Số tấm mỗi chuỗi tính theo điện áp hở mạch ở ngày lạnh nhất.</li>
     <li>Xếp tấm trên ảnh dựa vào 4 góc mái và kích thước bạn nhập, hoặc thước tỷ lệ bạn đặt trên ảnh. Mỗi ảnh dùng một tỷ lệ cho mọi mái. Ảnh chụp thẳng từ trên xuống cho kết quả sát nhất; ảnh chụp nghiêng có thể lệch, nhất là với mái tam giác, hình thang, mái ở xa hoặc ảnh đã cắt xén. Tự nhận diện dùng Claude nên chỉ có ở bản mở trên claude.ai; kết quả có thể lệch, hãy kéo lại góc cho khớp.</li>
-    <li>Bản đồ nền và tìm địa chỉ của <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>; địa chỉ bạn gõ được gửi tới đó khi bấm Tìm.</li>
     <li>Theo <a href="https://dantri.com.vn/kinh-doanh/nguoi-dan-lap-dien-mat-troi-mai-nha-tu-dung-chi-can-thong-bao-ubnd-cap-xa-20260629145325964.htm">Nghị định 243/2026</a>, hộ gia đình đấu nối lưới hạ áp phải thông báo UBND cấp xã chậm nhất 10 ngày làm việc trước khi lắp (miễn nếu inverter dưới 1 kW).</li>
   </ul>
   <p class="mute">Kết quả dùng để dự trù vật tư. Trước khi thi công cần thợ điện có chuyên môn kiểm tra kết cấu mái, tủ điện, tiếp địa và bản vẽ đấu nối.</p>
@@ -274,11 +248,11 @@ const DEF={basis:'bill',bill:2000000,kwh:600,kwpWant:6,nWant:10,prov:'Nghệ An'
  pv:'620',W:620,Voc:48.95,Vmp:40.9,Isc:16.15,Imp:15.16,pl:2382,pw:1134,pt:35,kg:28.2,bV:-.25,bP:-.29,tmin:5,
  dcac:1.2,invMode:'auto',iKW:5,iV:500,iLo:150,iHi:425,iM:2,iS:1,iI:27,
  day:40,peak:4,batMode:'auto',batPct:100,batKwh:10,batMod:'auto',dod:90,days:1,dBat:2,
- tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',pvLib:'',invLib:'',batLib:'',bE:10.24,bVn:51.2,bI:100,invQ:0,strN:0,strOn:false,strM:[],geo:[],az:-1,sh0:-1,iBLo:0,iBHi:0,iBC:0,iBD:0,iPar:0,bLo:0,bHi:0,bIc:0,bPar:0};
+ tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',pvLib:'',invLib:'',batLib:'',bE:10.24,bVn:51.2,bI:100,invQ:0,strN:0,strOn:false,strM:[],sh0:-1,iBLo:0,iBHi:0,iBC:0,iBD:0,iPar:0,bLo:0,bHi:0,bIc:0,bPar:0};
 const mini=s=>s.mount=='mini'&&s.roofType=='ton',footName=s=>({ton:'Chân L',klip:'Kẹp tôn',ngoi:'Móc ngói'})[s.roofType];
 const supOk=s=>s.roofType=='ngoi'||s.roofType=='ton'&&s.mount!='mini',footN=(len,s)=>Math.max(2,Math.ceil((len-.6)/(s.roofType=='ngoi'?s.hookGap:s.foot)-1e-9)+1);
 // các ô riêng của từng mái; S giữ mái đang chọn, S.roofs giữ tất cả
-const ONE=['rid','rl','rw','dir','shade','obs','quad','man','fix','pit','ph','roofType','mount','tilt','shape','top','algn','tl','sup','supG','sup0','az','sh0'],pick1=s=>Object.fromEntries(ONE.map(k=>[k,s[k]]));
+const ONE=['rid','rl','rw','dir','shade','obs','quad','man','fix','pit','ph','roofType','mount','tilt','shape','top','algn','tl','sup','supG','sup0','sh0'],pick1=s=>Object.fromEntries(ONE.map(k=>[k,s[k]]));
 const roofsOf=s=>s.roofs.length?s.roofs.map((q,i)=>i==s.act?pick1(s):q):[pick1(s)];
 // hình mặt mái theo mét: nóc trái, nóc phải, mép dưới phải, mép dưới trái. rl là cạnh ngang dài nhất.
 const isR=s=>!s.shape||s.shape=='rect',poly=s=>{const L=s.rl,D=s.rw;if(isR(s))return[[0,0],[L,0],[L,D],[0,D]];const t=s.shape=='tri'?0:Math.min(L,Math.max(.1,s.top)),o=s.algn=='l'?0:s.algn=='r'?L-t:s.algn=='x'?Math.min(L-t,Math.max(0,s.tl)):(L-t)/2;
@@ -722,7 +696,7 @@ function rows(){LIST=R.B.map(b=>({...b,q0:b.q,p0:b.p,q:O[b.id]?.q??b.q,p:O[b.id]
  if(fo&&/^[qpn]_/.test(fo)&&$(fo)){$(fo).focus();$(fo).select()}}
 let ANC=false;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fl,#menu'))ANC=!!e.target.closest('#photoBand')},true);
 const still=f=>(...a)=>{const v=$('frame'),y=ANC&&PH?v.getBoundingClientRect().top:null,r=f(...a);if(y!=null&&PH){const d=v.getBoundingClientRect().top-y;if(Math.abs(d)>.5)scrollBy(0,d)}return r};
-function render0(){measure();sync();aim();if(S.strOn&&S.strM.length&&!S.roofs.some(q=>q.man.some(z=>z[3]))){S.strOn=false;S.strM=[]}for(const k of['rl','rw','top','tl','algn'])if(document.activeElement!==$(k))$(k).value=S[k];shown();R=calc(S);if(document.activeElement!==$('dir'))$('dir').value=S.dir;for(const i of SEL)if(!R.cells.some(z=>z.id==i))SEL.delete(i);rows();
+function render0(){measure();sync();if(S.strOn&&S.strM.length&&!S.roofs.some(q=>q.man.some(z=>z[3]))){S.strOn=false;S.strM=[]}for(const k of['rl','rw','top','tl','algn'])if(document.activeElement!==$(k))$(k).value=S[k];shown();R=calc(S);for(const i of SEL)if(!R.cells.some(z=>z.id==i))SEL.delete(i);rows();
  $('figs').innerHTML=[[`${nf(R.kwp,2)} kWp`,`${R.N} tấm ${nf(S.W)} W`],[`${R.K>1?R.K+' × ':''}${nf(R.sp.kw,1)} kW`,`inverter ${S.phase} pha`],R.batN?[`${nf(R.batK,1)} kWh`,`pin lưu trữ, ${R.batN} khối`]:[`${nf(R.gen)} kWh`,'điện mỗi tháng']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('planNote').textContent=R.cells.length?`${R.wnone?'Chưa chọn chuỗi nào':strTxt()}. ${onPic()&&!S.strOn?'Bấm Xem sơ đồ để thấy số chuỗi trên từng tấm.':'Số trên tấm là chuỗi.thứ tự.'} Tổng tải tấm pin ${nf(R.load)} kg.${R.per.length>1?` Đang xem mái ${R.act+1}: ${R.cells.length} tấm.`:''}${R.man?' Bố trí đang tự chỉnh nên số tấm không đổi theo tiền điện; bấm Tự xếp lại để tính tự động.':''}`:R.cap>=R.N&&R.per.length>1?`Mái ${R.act+1} chưa cần đặt tấm nào.`:'Mái không đặt vừa tấm pin.';
  const T={ok:'Đạt',warn:'Cần xem',bad:'Không đạt'};{const c=k=>R.checks.filter(z=>z[0]==k).length,a=c('bad'),b=c('warn');$('ckSum').textContent=[a?`${a} mục không đạt`:'',b?`${b} mục cần xem`:''].filter(Boolean).join(', ')||'Mọi mục đều đạt';$('ckSum').className=a?'bad':b?'warn':'ok'}$('strT').innerHTML=strTab();$('dia').innerHTML=diagram();if(S.invQ!=null)$('invQ').placeholder=`Tự tính: ${R.K}`,$('strN').placeholder=`Tự chia: ${R.str.L.length}`;
@@ -731,7 +705,7 @@ function render0(){measure();sync();aim();if(S.strOn&&S.strM.length&&!S.roofs.so
  $('flow').innerHTML=bar('','Tấm pin làm ra',R.gen)+bar('','Dùng ngay ban ngày',R.direct)+(S.sys!='grid'?bar('','Dùng qua pin lưu trữ',R.viaBat):'')+bar('s','Dư ra',R.surplus)+bar('g',S.sys=='off'?'Còn thiếu':'Vẫn mua từ lưới',R.buy);
  const yr=R.save>0?TOT/(R.save*12):0;
  $('money').innerHTML=(S.sys=='off'?[['Tổng dự toán',tr(TOT)+' đ']]:[['Tổng dự toán',tr(TOT)+' đ'],['Tiết kiệm mỗi tháng',tr(R.save)+' đ'],['Hoàn vốn ước tính',yr?nf(yr,1)+' năm':'Chưa tính được']]).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
- $('live').innerHTML=`<span>${nf(R.kwp,2)} kWp, ${R.N} tấm</span><span>${tr(TOT)} đ</span>`;tabs();draw();shot();hwBar();tools0();mapUi();save()}
+ $('live').innerHTML=`<span>${nf(R.kwp,2)} kWp, ${R.N} tấm</span><span>${tr(TOT)} đ</span>`;tabs();draw();shot();hwBar();tools0();save()}
 
 // ---------- ảnh mái
 // S.quad: 4 góc theo tỉ lệ ảnh: nóc trái, nóc phải, mép dưới phải, mép dưới trái. S.obs: [x,y,rộng,cao] theo tỉ lệ mặt mái.
@@ -800,7 +774,7 @@ function shot(){const on=!!PH;$('photo').hidden=!on;$('drop').hidden=on;$('paste
    for(let i=1;i<4;i++){const l=!z.r?[P(m,z.x/L,(z.y+z.h*i/4)/D),P(m,(z.x+z.w)/L,(z.y+z.h*i/4)/D)]:[P(m,(z.x+z.w*i/4)/L,z.y/D),P(m,(z.x+z.w*i/4)/L,(z.y+z.h)/D)];o+=`<polyline points="${pt(l)}" stroke="#fff" stroke-opacity=".25" stroke-width="${u}"/>`}o+='</g>'}
   o+=hwSvg(R.per[S.act],(x,y)=>P(m,x/L,y/D),ppm(S.quad.map(([x,y])=>[x*W,y*H]),parea(S),1),u);if(S.strOn)o+=nums(R.cells,m,S);
   S.obs.forEach((b,i)=>{const q=box(b).map(([x,y])=>P(m,x,y)),c=P(m,b[0]+b[2]/2,b[1]+b[3]/2);o+=`<g class="h" tabindex="0" data-o="${i}" aria-label="Vật cản ${i+1}, dùng phím mũi tên để dời"><polygon class="k" points="${pt(q)}" fill="#ffd23f" fill-opacity=".55" stroke="#ffd23f" stroke-width="${2*u}"/><text x="${c[0]}" y="${c[1]+5*u}" font-size="${15*u}" font-weight="700" text-anchor="middle" fill="#1b1614">${i+1}</text></g><g class="h" data-r="${i}" style="cursor:nwse-resize"><circle cx="${q[2][0]}" cy="${q[2][1]}" r="${18*u}" fill="transparent"/><rect class="k" x="${q[2][0]-6*u}" y="${q[2][1]-6*u}" width="${12*u}" height="${12*u}" fill="#fff" stroke="#1b1614" stroke-width="${2*u}"/></g>`})}
- o+=norSvg(W,u);const Q=S.quad.map(([x,y])=>[x*W,y*H]);if(!NS)o+=`<polygon points="${pt(Q)}" fill="none" stroke="${ok?'#ffd23f':'#ff5a4f'}" stroke-width="${2.5*u}" pointer-events="none"/>`;
+ const Q=S.quad.map(([x,y])=>[x*W,y*H]);if(!NS)o+=`<polygon points="${pt(Q)}" fill="none" stroke="${ok?'#ffd23f':'#ff5a4f'}" stroke-width="${2.5*u}" pointer-events="none"/>`;
  if(!NS)Q.forEach(([x,y],i)=>o+=S.shape=='tri'&&i==1?'':`<g class="h" tabindex="0" data-c="${i}" aria-label="${S.shape=='tri'&&!i?'Đỉnh mái':CN[i]}, dùng phím mũi tên để dời"><circle cx="${x}" cy="${y}" r="${24*u}" fill="transparent"/><circle class="k" cx="${x}" cy="${y}" r="${9*u}" fill="#ffd23f" stroke="#fff" stroke-width="${3*u}"/></g>`);
  // độ dài từng cạnh, chỉ hiện khi ảnh đã có tỷ lệ
  if(ok&&mt.rul.length&&!PK&&!NS){const z=mt.rul[0],sc=z.m/Math.hypot((z.a[0]-z.b[0])*W,(z.a[1]-z.b[1])*H),cx=Q.reduce((a,p)=>a+p[0]/4,0),cy=Q.reduce((a,p)=>a+p[1]/4,0);
@@ -1009,82 +983,13 @@ for(const id of['plan','shot']){const v=$(id);let D=null;$(id+'Ed').addEventList
   else if(/^r$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey)run('turn');else if(e.key=='Delete'||e.key=='Backspace'){e.preventDefault();run('del')}else if(e.key=='Escape'){SEL.clear();render()}})}
 const savePng=async()=>{try{await give(fname('bo-tri-tam-pin')+'.png',await photoPng());note='Đã tạo ảnh bố trí.'}catch(e){note='Chưa tải được ảnh.'}shot()};$('bPng').onclick=savePng;
 
-// ---------- vị trí nhà và hướng mái
-// Tọa độ gần đúng của trung tâm từng tỉnh, chỉ dùng khi chưa ghim nhà
-const PGEO={'An Giang':[10.01,105.08],'Bắc Ninh':[21.27,106.2],'Cà Mau':[9.18,105.15],'Cao Bằng':[22.67,106.26],'Cần Thơ':[10.03,105.78],'Đà Nẵng':[16.05,108.2],'Đắk Lắk':[12.67,108.04],'Điện Biên':[21.39,103.02],'Đồng Nai':[10.95,106.82],'Đồng Tháp':[10.36,106.36],'Gia Lai':[13.78,109.22],'Hà Nội':[21.03,105.85],'Hà Tĩnh':[18.34,105.9],'Hải Phòng':[20.86,106.68],'TP. Hồ Chí Minh':[10.78,106.7],'Huế':[16.46,107.59],'Hưng Yên':[20.65,106.06],'Khánh Hòa':[12.24,109.19],'Lai Châu':[22.39,103.46],'Lạng Sơn':[21.85,106.76],'Lào Cai':[21.7,104.87],'Lâm Đồng':[11.94,108.44],'Nghệ An':[18.68,105.68],'Ninh Bình':[20.25,105.97],'Phú Thọ':[21.32,105.4],'Quảng Ngãi':[15.12,108.8],'Quảng Ninh':[20.95,107.08],'Quảng Trị':[17.47,106.62],'Sơn La':[21.33,103.91],'Tây Ninh':[10.54,106.41],'Thái Nguyên':[21.59,105.85],'Thanh Hóa':[19.81,105.78],'Tuyên Quang':[21.82,105.21],'Vĩnh Long':[10.25,105.97]};
-const RAD=Math.PI/180,mod=(a,n)=>(a%n+n)%n,geo=()=>S.geo.length==2?S.geo:PGEO[S.prov]||[16,106.5];
-const BN=['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'],bname=a=>BN[Math.round(mod(a,360)/45)%8],DIRA={'1':180,'.98':135,'.94':90,'.9':45,'.87':0},dirOf=a=>{const d=Math.abs(mod(a-180+180,360)-180);return d<22.5?'1':d<67.5?'.98':d<112.5?'.94':d<157.5?'.9':'.87'};
-// Khung nhìn từ trên xuống của một mái, tính bằng mét. eu chạy theo nóc, ev chạy xuống dốc, O là góc nóc trái, ub là hướng la bàn của phía trên khung.
-// Ảnh chụp thẳng: khung là chính tấm ảnh. Ảnh nghiêng hoặc không có ảnh: khung là mái đó.
-const isTop=q=>!!PHS[q.ph]&&meta(q.ph).top&&okQ(q),unit=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l]};
-function frame(q){const pit=q.roofType=='bt'?0:q.pit*RAD,cp=Math.cos(pit),tp=Math.tan(pit),own=q.az>=0?q.az:DIRA[q.dir]??180,f={cp,tp,D:q.rw*cp};
- if(!isTop(q))return{...f,eu:[1,0],ev:[0,1],O:[-q.rl/2,-f.D/2],c:[0,0],ub:own+180,az:own,mpp:0};
- const P=PHS[q.ph],mt=meta(q.ph),z=mt.rul[0],M=RM(q),px=(x,y)=>{const a=at(M,x,y);return[a[0]*P.w,a[1]*P.h]},d=(a,b)=>[b[0]-a[0],b[1]-a[1]],u=d(px(0,.5),px(1,.5)),v=d(px(.5,0),px(.5,1)),mpp=z?z.m/Math.hypot((z.a[0]-z.b[0])*P.w,(z.a[1]-z.b[1])*P.h):q.rl/Math.hypot(...u),ev=unit(...v);
- // hai trục vuông góc nhau, giữ đúng chiều dốc
- let eu=[ev[1],-ev[0]];if(eu[0]*u[0]+eu[1]*u[1]<0)eu=[-eu[0],-eu[1]];const c=px(.5,.5).map(t=>t*mpp),a=Math.atan2(ev[0],-ev[1])/RAD,ub=mt.n!=null?-mt.n:own-a;
- return{...f,eu,ev,c,O:[0,1].map(k=>c[k]-eu[k]*q.rl/2-ev[k]*f.D/2),ub,az:mod(a+ub,360),mpp,ph:P}}
-const north=q=>isTop(q)&&meta(q.ph).n!=null;
-// hướng mái lấy theo hướng Bắc trên ảnh hoặc số độ đã nhập
-const setRoof=(i,v)=>{S.roofs=S.roofs.map((q,j)=>j==i?{...q,...v}:q);if(i==S.act)Object.assign(S,v)};
-const aim=()=>S.roofs.forEach((q,i)=>{if(q.az>=0||north(q)){const d=dirOf(frame(q).az);if(d!=q.dir)setRoof(i,{dir:d})}});
-// mũi tên hướng Bắc trên ảnh chụp thẳng
-const norSvg=(W,u)=>north(S)?`<g class="nor" pointer-events="none" transform="translate(${W-34*u} ${36*u}) rotate(${meta(S.ph).n}) scale(${u})"><circle r="24" fill="#1b1614" fill-opacity=".75"/><path d="M0 -19L7 5L0 1L-7 5Z" fill="#ff5a4f"/><text y="17" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">B</text></g>`:'';
-// ---------- bản đồ nền OpenStreetMap, vẽ bằng ảnh ô vuông; nhà vẽ đè lên theo đúng tỷ lệ, phía trên là hướng Bắc
-const TZ=19,MV={lat:0,lon:0,z:11,k:''},TL=new Map();let mSeen=false,tOk=0,tBad=0,MD0=null,geoNote='';
-const mW=()=>256*2**MV.z,mx=lon=>(lon+180)/360*mW(),my=lat=>{const s=Math.sin(lat*RAD);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*mW()},unm=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*y/mW())))/RAD,x/mW()*360-180];
-const mScr=(lat,lon)=>{const v=$('map');return[mx(lon)-mx(MV.lon)+v.clientWidth/2,my(lat)-my(MV.lat)+v.clientHeight/2]},mGeo=(x,y)=>{const v=$('map');return unm(mx(MV.lon)+x-v.clientWidth/2,my(MV.lat)+y-v.clientHeight/2)},mK=()=>mW()/(40075016.7*Math.cos((geo()[0])*RAD));
-const mHome=()=>{const[a,b]=geo();Object.assign(MV,{lat:a,lon:b,z:S.geo.length?21:11})};
-function mapDraw(){const v=$('map'),W=v.clientWidth,H=v.clientHeight,k0=S.geo.join()+S.prov+C.id;if(MV.k!=k0){if(!MV.keep)mHome();MV.keep=0;MV.k=k0}if(!W)return;
- if(mSeen){const z=Math.min(TZ,MV.z),sc=2**(MV.z-z),T=256*sc,x0=mx(MV.lon)-W/2,y0=my(MV.lat)-H/2,use=new Set();for(let y=Math.floor(y0/T);y*T<y0+H;y++)for(let x=Math.floor(x0/T);x*T<x0+W;x++){if(y<0||y>=2**z)continue;const X=mod(x,2**z),k=`${z}/${X}/${y}`;use.add(k);let im=TL.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.onload=()=>{tOk++;mMsg()};im.onerror=()=>{tBad++;im.style.visibility='hidden';mMsg()};im.src=`https://tile.openstreetmap.org/${k}.png`;TL.set(k,im);$('mapT').append(im)}im.style.cssText+=`;left:${x*T-x0}px;top:${y*T-y0}px;width:${T+.5}px;height:${T+.5}px`}
-  for(const[k,im]of TL)if(!use.has(k)){im.onload=im.onerror=null;im.remove();TL.delete(k)}}
- let o='';if(S.geo.length){const[hx,hy]=mScr(...S.geo),f=frame(S),k=mK(),I=S.roofs.map((q,i)=>i==S.act||f.mpp&&q.ph==S.ph&&okQ(q)?i:-1).filter(i=>i>=0),n=p=>p.map(v=>v.toFixed(2)).join();
-  if(k<1.2)o+=`<circle cx="${hx}" cy="${hy}" r="9" fill="#e4002b" stroke="#fff" stroke-width="3"/>`;
-  else{o+=`<g class="hs" transform="translate(${hx} ${hy}) rotate(${f.ub}) scale(${k}) translate(${-f.c[0]} ${-f.c[1]})">`;if(f.mpp)o+=`<image href="${f.ph.src}" width="${f.ph.w}" height="${f.ph.h}" transform="scale(${f.mpp})" opacity=".8"/>`;
-   for(const i of I){const q=S.roofs[i],g=i==S.act?f:frame(q),to=(x,y)=>[0,1].map(j=>g.O[j]+g.eu[j]*x+g.ev[j]*y*g.cp);o+=`<polygon points="${poly(q).map(p=>n(to(...p))).join(' ')}" fill="${f.mpp?'none':'#a63d26'}" fill-opacity=".85" stroke="${i==S.act?'#ffd23f':'#fff'}" stroke-width="${2.5/k}"/>`;
-    if(!f.mpp){for(const z of R.per[i].cells)o+=`<polygon points="${box([z.x,z.y,z.w,z.h]).map(p=>n(to(...p))).join(' ')}" fill="${colOf(z)}" stroke="#dfe9f7" stroke-width="${1/k}"/>`;const[a,b]=[to(q.rl/2,q.rw*.12),to(q.rl/2,q.rw+1.6)];o+=`<path d="M${n(a)}L${n(b)}" stroke="#ffd23f" stroke-width="${3/k}" marker-end="url(#mAr)"/>`}}
-   o+='</g>'}}
- o+=`<g pointer-events="none" transform="translate(${W-30} 32)"><circle r="21" fill="#1b1614" fill-opacity=".8"/><path d="M0 -17L6 4L0 1L-6 4Z" fill="#ff5a4f"/><text y="15" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">B</text></g>`;
- {const k=mK(),m=[1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4,5e4].find(m=>m*k>=48)||1e5;o+=`<g pointer-events="none"><path d="M12 ${H-14}v6h${m*k}v-6" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 ${H-14}v6h${m*k}v-6" fill="none" stroke="#1b1614" stroke-width="2"/><text x="14" y="${H-18}" font-size="12" font-weight="700" fill="#1b1614" stroke="#fff" stroke-width="3" paint-order="stroke">${m<1000?m+' m':m/1000+' km'}</text></g>`}
- $('mapS').innerHTML=`<defs><marker id="mAr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffd23f"/></marker></defs>`+o;mMsg()}
-const mMsg=()=>{const n=!tOk&&tBad>2;$('mapMsg').hidden=!n;if(n)$('mapMsg').textContent=framed?'Bản mở trên claude.ai không tải được bản đồ nền. Muốn xem bản đồ thì mở trang web của bạn.':'Chưa tải được bản đồ nền. Kiểm tra mạng rồi tải lại trang.'};
-const pin=(la,lo,t)=>{S.geo=[Math.round(la*1e6)/1e6,Math.round(lo*1e6)/1e6];MV.keep=t=='keep'?1:0;geoNote=t&&t!='keep'?t:'';render()};
-const mZoom=(d,x,y)=>{const v=$('map'),X=x??v.clientWidth/2,Y=y??v.clientHeight/2,g=mGeo(X,Y),z=lim(MV.z+d,5,22);if(z==MV.z)return;MV.z=z;const[a,b]=mScr(...g);[MV.lat,MV.lon]=mGeo(v.clientWidth/2+a-X,v.clientHeight/2+b-Y);mapDraw()};
-$('mapI').onclick=()=>mZoom(1);$('mapO').onclick=()=>mZoom(-1);$('mapH').onclick=()=>{mHome();mapDraw()};
-$('mapC').onclick=()=>pin(MV.lat,MV.lon,'keep');
-const mPos=e=>{const b=$('map').getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-$('mapS').addEventListener('wheel',e=>{if(!e.ctrlKey&&document.activeElement!==$('map'))return;e.preventDefault();mZoom(e.deltaY<0?1:-1,...mPos(e))},{passive:false});
-// kéo nền để dời bản đồ, kéo nhà để đặt lại vị trí
-$('mapS').addEventListener('pointerdown',e=>{if(e.button)return;$('map').focus({preventScroll:true});$('mapS').setPointerCapture(e.pointerId);MD0={p:mPos(e),far:0,c:[mx(MV.lon),my(MV.lat)],h:e.target.closest('.hs')?mScr(...S.geo):null}});
-$('mapS').addEventListener('pointermove',e=>{if(!MD0)return;const p=mPos(e),d=MD0,x=p[0]-d.p[0],y=p[1]-d.p[1];d.far=Math.max(d.far,Math.hypot(x,y));if(d.far<4)return;
- if(d.h){S.geo=mGeo(d.h[0]+x,d.h[1]+y).map(v=>Math.round(v*1e6)/1e6);MV.keep=1;later()}
- else{[MV.lat,MV.lon]=unm(d.c[0]-x,d.c[1]-y);MV.lat=lim(MV.lat,-84,84);mapDraw()}});
-for(const n of['pointerup','pointercancel'])$('mapS').addEventListener(n,e=>{const d=MD0;MD0=null;if(!d||d.far>=4||n!='pointerup'||S.geo.length)return;if(MV.z<15){geoNote='Phóng to thêm rồi bấm vào nhà.';mZoom(3,...d.p);mapUi()}else pin(...mGeo(...d.p),'keep')});
-$('map').addEventListener('keydown',e=>{const v={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[e.key];if(v){e.preventDefault();[MV.lat,MV.lon]=unm(mx(MV.lon)+v[0],my(MV.lat)+v[1]);mapDraw()}else if(e.key=='+'||e.key=='=')mZoom(1);else if(e.key=='-')mZoom(-1)});
-// đọc tọa độ từ chữ dán vào: số thập phân, độ phút giây hoặc link Google Maps đầy đủ
-const readGeo=t=>{try{t=decodeURIComponent(t)}catch(e){}const ok=(a,b)=>a>=-85&&a<=85&&b>=-180&&b<=180?[a,b]:null,N='(-?\\d{1,3}(?:\\.\\d+)?)';let m=[...t.matchAll(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g)].pop()||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t);if(!m){m=new RegExp(`[?&](?:q|query|ll|destination|center)=(?:loc:)?${N},\\s*${N}`).exec(t)}if(m)return ok(+m[1],+m[2]);if(/^https?:/i.test(t))return null;
- const g=[...t.matchAll(/(\d{1,3})\s*°\s*(\d{1,2})\s*['′’]\s*(?:([\d.,]+)\s*(?:["″”]|''))?\s*([NSEWBĐTO])?/gi)];if(g.length==2){const f=z=>(+z[1]+z[2]/60+(parseFloat((z[3]||'0').replace(',','.'))||0)/3600)*(/[SW]/i.test(z[4]||'')?-1:1);return ok(f(g[0]),f(g[1]))}
- if(m=new RegExp(`^\\s*\\(?${N}\\s*°?\\s*[NB]?\\s*[,;\\s]\\s*${N}\\s*°?\\s*[EĐ]?\\)?\\s*$`).exec(t))return ok(+m[1],+m[2]);if(m=/^\s*(\d{1,2}),(\d{3,})\s*[,;\s]\s*(\d{2,3}),(\d{3,})\s*$/.exec(t))return ok(+`${m[1]}.${m[2]}`,+`${m[3]}.${m[4]}`);return null};
-let geoAt=0;$('geoF').addEventListener('submit',async e=>{e.preventDefault();const t=$('geoQ').value.trim(),say=t=>{geoNote=t;mapUi()};if(!t)return say('Dán tọa độ hoặc gõ địa chỉ trước.');const g=readGeo(t);if(g){$('geoQ').value='';return pin(...g,'Đã ghim nhà theo tọa độ. Kéo nhà trên bản đồ nếu cần chỉnh.')}
- if(/^https?:|goo\.gl/i.test(t))return say('Link này không chứa tọa độ. Trong Google Maps, bấm chuột phải vào nhà (điện thoại: chạm giữ), sao chép dãy số tọa độ rồi dán vào đây.');
- if(Date.now()-geoAt<1500)return;geoAt=Date.now();say('Đang tìm địa chỉ…');try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=vn&accept-language=vi&q='+encodeURIComponent(t));if(!r.ok)throw 0;const[d]=await r.json();if(!d)return say('Không thấy địa chỉ này. Thử tên xã, huyện, hoặc dán tọa độ từ Google Maps.');S.geo=[];render();Object.assign(MV,{lat:+d.lat,lon:+d.lon,z:17});say(`Đã tới ${String(d.display_name).slice(0,90)}. Bấm vào đúng nhà trên bản đồ để ghim.`);mapDraw()}catch(x){say('Chưa tìm được địa chỉ lúc này. Hãy dán tọa độ từ Google Maps.')}});
-$('geoMe').hidden=self!==window.top||!navigator.geolocation;$('geoMe').onclick=()=>{geoNote='Đang lấy vị trí…';mapUi();navigator.geolocation.getCurrentPosition(p=>pin(p.coords.latitude,p.coords.longitude,`Đã ghim chỗ bạn đang đứng, sai số khoảng ${nf(p.coords.accuracy)} m. Kéo nhà cho đúng.`),()=>{geoNote='Trình duyệt chưa cho lấy vị trí. Hãy dán tọa độ.';mapUi()},{enableHighAccuracy:true,timeout:15000})};
-// ---------- hướng Bắc trên ảnh hoặc hướng mái theo độ
-const turnTo=v=>{if(isTop(S))setMeta(S.ph,{n:mod(-v+180,360)-180});else S.az=mod(Math.round(v),360)};
-for(const id of['azR','azN'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||Math.abs(v)>360)return;turnTo(v);later()});
-function mapUi(){const top=isTop(S),f=frame(S),fo=document.activeElement;
- $('geoMsg').textContent=(geoNote?geoNote+' ':'')+(S.geo.length?`Vị trí: ${S.geo.map(v=>v.toFixed(5)).join(', ')}.`:'Chưa ghim nhà.');$('mapH').textContent=S.geo.length?'Về nhà':'Về tỉnh';$('mapC').textContent=S.geo.length?'Dời nhà vào giữa bản đồ':'Ghim nhà vào giữa bản đồ';
- const v=top?Math.round((mod(f.ub+180,360)-180)*10)/10:Math.round(f.az);$('azT').textContent=top?'Xoay ảnh trên bản đồ':'Hướng mái, tính theo độ';for(const id of['azR','azN']){const e=$(id);e.min=top?-180:0;e.max=top?180:359;if(fo!==e||id=='azR')e.value=v}
- $('azP').textContent=(top?(north(S)?'':'Chưa đặt hướng Bắc. ')+'Xoay đến khi nhà, đường trong ảnh trùng với bản đồ. ':'0 là Bắc, 90 là Đông, 180 là Nam, 270 là Tây. ')+(!top&&S.az<0?'Đang lấy theo ô Hướng mái. ':'')+S.roofs.map((q,i)=>i==S.act||top&&q.ph==S.ph&&okQ(q)?`Mái ${i+1} dốc về hướng ${bname(frame(q).az)}, ${nf(frame(q).az)}°.`:'').filter(Boolean).join(' ');
- $('dir').disabled=north(S);$('dir').title=north(S)?'Đang tính theo hướng Bắc trên ảnh':'';
- mapDraw()}
-new IntersectionObserver((l,o)=>{if(l.some(e=>e.isIntersecting)){mSeen=true;o.disconnect();mapDraw()}},{rootMargin:'200px'}).observe($('map'));new ResizeObserver(()=>mapDraw()).observe($('map'));
 // ---------- sự kiện
 const num=t=>{t=String(t).trim();return parseFloat(t.replace(/\./g,'').replace(',','.'))||0};
 document.addEventListener('input',e=>{const id=e.target.id,d=DEFN[id];if(!d)return;const v=e.target.value,lk={pv:'pv',invMode:'inv',batMod:'bat'}[id];if(lk){if(v.startsWith('L:')){const q=libGet(lk,v.slice(2));if(q)dsApply(lk,q);return}if(id=='invMode'&&v=='auto'&&S.invLib)$('dcac').value=S.dcac=DEF.dcac;S[LREF[lk]]=''}
  if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape')reshape(o);if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat(ZERO.has(id)&&!v.trim()&&!e.target.validity.badInput?0:v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
   if(['nWant','iM','iS'].includes(id))x=Math.max(1,Math.round(x));if(['invQ','strN','iPar','bPar'].includes(id))x=Math.round(x);e.target.removeAttribute('aria-invalid');S[id]=x;if(['rl','rw','top','tl'].includes(id))S.fix=true;if(BIG.has(id)){e.target.value=nf(x)}}
  const own={W:'pvName',iKW:'invName',bE:'batName'}[id];if(own){S[own]='';S[own.replace('Name','Lib')]='';libSel()}if(id=='pv'&&PV[v]){Object.assign(S,PV[v]);fill()}
- if(id=='dir')S.az=-1;render()});
+ render()});
 document.addEventListener('change',e=>{const id=e.target.id;if(DEFN[id]){if(typeof DEFN[id][2]!='object'){e.target.value=val(id);e.target.removeAttribute('aria-invalid')}return}
  const m=/^([qpn])_(.+)$/.exec(id);if(!m)return;const b=LIST.find(b=>b.id==m[2]);if(!b)return;
  if(b.xi!=null)X[b.xi][m[1]]=m[1]=='n'?e.target.value:Math.max(0,num(e.target.value));
@@ -1318,9 +1223,9 @@ const okObs=a=>(Array.isArray(a)?a:[]).filter(b=>Array.isArray(b)&&b.length>3&&b
 // dọn dữ liệu vừa nạp (bộ nhớ máy, đám mây hoặc file sao lưu) rồi vẽ lại trang
 const boot=()=>{for(const k in DEFN)if(typeof DEFN[k][2]=='object'&&!ONE.includes(k)&&!DEFN[k][2][S[k]])S[k]=DEF[k];
  O=Object.fromEntries(Object.entries(O&&typeof O=='object'?O:{}).map(([k,z])=>[k,Object.fromEntries(['q','p'].filter(f=>z?.[f]>=0&&typeof z[f]=='number').map(f=>[f,z[f]]))]));X=X.filter(z=>z&&typeof z=='object').map(z=>({n:String(z.n??''),u:String(z.u??''),q:+z.q||0,p:+z.p||0}));
- const old=Object.fromEntries(['roofType','mount','tilt'].map(k=>[k,S[k]])),tidy=q=>{const z={...pick1(DEF),...old,...q};for(const k of['roofType','mount','shape','algn','sup'])if(!DEFN[k][2][z[k]])z[k]=DEF[k];for(const k of['top','tl','supG','sup0'])if(!(z[k]>=DEFN[k][4]))z[k]=DEF[k];if(!(z.tilt>=0))z.tilt=DEF.tilt;z.man=okMan(z.man);if(!(z.az>=0&&z.az<360))z.az=-1;if(z.sh0>=0&&z.sh0<=90)z.shade=z.sh0;z.sh0=-1;z.dir=String(z.dir);if(!PHS[z.ph]){z.ph='';z.quad=[];z.obs=[]}else{z.obs=okObs(z.obs);if(!pts4(z.quad))z.quad=startQuad();if(z.shape=='tri')z.quad[1]=[...z.quad[0]]}for(const k of['rl','rw'])if(!(z[k]>0))z[k]=DEF[k];return z};
+ const old=Object.fromEntries(['roofType','mount','tilt'].map(k=>[k,S[k]])),tidy=q=>{const z={...pick1(DEF),...old,...q};for(const k of['roofType','mount','shape','algn','sup'])if(!DEFN[k][2][z[k]])z[k]=DEF[k];for(const k of['top','tl','supG','sup0'])if(!(z[k]>=DEFN[k][4]))z[k]=DEF[k];if(!(z.tilt>=0))z.tilt=DEF.tilt;z.man=okMan(z.man);if(z.sh0>=0&&z.sh0<=90)z.shade=z.sh0;z.sh0=-1;for(const k of['az','ext','shA'])delete z[k];z.dir=String(z.dir);if(!PHS[z.ph]){z.ph='';z.quad=[];z.obs=[]}else{z.obs=okObs(z.obs);if(!pts4(z.quad))z.quad=startQuad();if(z.shape=='tri')z.quad[1]=[...z.quad[0]]}for(const k of['rl','rw'])if(!(z[k]>0))z[k]=DEF[k];return z};
  Object.assign(S,tidy(pick1(S)));S.roofs=S.roofs.filter(q=>q&&q.rid).map(tidy);S.strM=okStr(S.strM);if(!S.strOn)S.strM=[];S.act=lim(Math.round(S.act)||0,0,Math.max(0,S.roofs.length-1));
- S.pm=Object.fromEntries(Object.entries(S.pm).filter(([k])=>PHS[k]).map(([k,m])=>[k,{top:!!m?.top,rul:(Array.isArray(m?.rul)?m.rul:[]).filter(z=>z&&pts2(z.a)&&pts2(z.b)&&z.m>0).slice(-1),...(Number.isFinite(m?.n)?{n:m.n}:{})}]));if(!(S.geo.length==2&&S.geo.every(Number.isFinite)&&Math.abs(S.geo[0])<=85&&Math.abs(S.geo[1])<=180))S.geo=[];sync();fill();render();};
+ S.pm=Object.fromEntries(Object.entries(S.pm).filter(([k])=>PHS[k]).map(([k,m])=>[k,{top:!!m?.top,rul:(Array.isArray(m?.rul)?m.rul:[]).filter(z=>z&&pts2(z.a)&&pts2(z.b)&&z.m>0).slice(-1)}]));sync();fill();render();};
 
 // ---------- nhiều công trình: lưu trong trình duyệt (IndexedDB), và theo tài khoản khi mở trên claude.ai (db, ảnh ở assets)
 const fname=n=>{const t=C.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);return t?n+'-'+t:n};
@@ -1396,7 +1301,7 @@ const start=async h=>{let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}cat
  const ro=new ResizeObserver(()=>{draw();placeFl()});ro.observe($('plan'));const r2=new ResizeObserver(()=>{shot();placeFl()});r2.observe($('photoBand'));window.addEventListener('beforeprint',draw);
  if(C.on&&(!m||m.t<=C.t))stash();else if(!C.on&&live()[0])await openCt(live()[0].id);list();stat();if(framed&&window.claude?.use)cloud().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,O,X,ct:C}));hot?.ready?hot.ready(start):start(hot?.data);
-window.solar={frame,readGeo,S:()=>S,R:()=>R,calc,DEF,billOf,xlsx,sizeOf,poly,edges,RM,at};
+window.solar={S:()=>S,calc,DEF,billOf,xlsx,sizeOf,poly,edges,RM,at};
 }
 </script>
 </body>
