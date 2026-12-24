@@ -136,7 +136,8 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
 <section class="band" id="photoBand">
   <h2>Xếp tấm pin trên ảnh mái</h2>
   <p class="mute" id="photoHint">Chụp thẳng vào mặt mái, thấy đủ 4 góc. Ảnh từ flycam hoặc chụp từ nhà đối diện là tốt nhất.</p>
-  <label id="drop"><b>Chọn ảnh mái nhà</b><span>hoặc kéo ảnh vào đây</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+  <label id="drop"><b>Chọn ảnh mái nhà</b><span>hoặc kéo ảnh vào đây, hoặc nhấn Ctrl+V để dán</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+  <div class="acts noprint" id="pasteRow" style="margin-top:12px"><button type="button" id="bPaste">Dán ảnh đã sao chép</button></div><p class="mute" id="pasteMsg" role="status" style="margin:8px 0 0"></p>
   <div id="photo" hidden>
     <div><div id="frame"><svg id="shot" tabindex="0" role="group" aria-label="Ảnh mái với tấm pin đã xếp"></svg><p id="badge" hidden>Đã có tỷ lệ</p><p id="pickTip" role="status" hidden></p>
       <form id="ask" hidden autocomplete="off"><label>Khoảng cách thật giữa 2 điểm<div class="box"><input id="askM" type="text" inputmode="decimal" placeholder="Ví dụ 4,5"><span>m</span></div></label><div class="acts"><button class="main">Tính tỷ lệ</button><button type="button" id="askNo">Hủy</button></div></form></div><div class="hw" id="hw2"></div><div class="ed noprint" id="shotEd"></div></div>
@@ -160,6 +161,7 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
         <button type="button" id="bRot">Đổi chiều ngang, dốc</button>
         <button type="button" id="bMax">Lắp kín các mái</button>
         <button type="button" id="bMore">Thêm ảnh khác</button>
+        <button type="button" id="bPaste2">Dán thêm ảnh</button>
         <button type="button" id="bPng">Tải ảnh bố trí</button>
         <button type="button" id="bDel">Bỏ ảnh này</button>
       </div>
@@ -582,7 +584,8 @@ const toBox=(m,pts)=>{const p=pts.map(([x,y])=>at(m,x,y)),X=p.map(z=>z[0]),Y=p.m
 const setQuad=(q,M,oldO)=>{ // giữ vật cản đứng yên trên ảnh khi góc mái đổi
  if(oldO.length&&M&&okQ({...S,quad:q})){const I=inv(RM({...S,quad:q}));S.obs=oldO.map(o=>[...toBox(I,box(o).map(([x,y])=>at(M,x,y))),...o.slice(4)])}S.quad=q};
 const CN=['Góc nóc trái','Góc nóc phải','Góc dưới phải','Góc dưới trái'];
-function shot(){const on=!!PH;$('photo').hidden=!on;$('drop').hidden=on;$('drop').firstChild.textContent=S.roofs.length>1?`Chọn ảnh cho mái ${S.act+1}`:'Chọn ảnh mái nhà';if(!on)return;const mt=meta(S.ph),guess=GUESS[S.rid];
+const canPaste=!!navigator.clipboard?.read;
+function shot(){const on=!!PH;$('photo').hidden=!on;$('drop').hidden=on;$('pasteRow').hidden=on||!canPaste;$('bPaste2').hidden=!canPaste;$('drop').firstChild.textContent=S.roofs.length>1?`Chọn ảnh cho mái ${S.act+1}`:'Chọn ảnh mái nhà';if(!on)return;const mt=meta(S.ph),guess=GUESS[S.rid];
  for(const[a,b]of[['prl','rl'],['prw','rw'],['ptop','top'],['pshape','shape']])if(document.activeElement!==$(a))$(a).value=S[b];
  const v=$('shot'),W=PH.w,H=PH.h,ok=okQ(S);v.setAttribute('viewBox',`0 0 ${W} ${H}`);const u=W/(v.clientWidth||W);
  const P=(m,x,y)=>{const[a,b]=at(m,x,y);return[a*W,b*H]},pt=p=>p.map(z=>z[0].toFixed(1)+','+z[1].toFixed(1)).join(' ');let o='';
@@ -668,6 +671,12 @@ async function detect(){if(!AI||!PH)return;const ph=PH,pid=S.ph,ctl=busy=new Abo
  catch(e){if(busy!==ctl||!PHS[pid])return;const c=e?.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(c))AI=null;
   note=(c=='cancelled'?'':c=='rate_limited'?'Đã hết lượt dùng Claude lúc này, thử lại sau. ':c=='image_rejected'?'Claude không đọc được ảnh này. ':'Không tự nhận diện được. ')+'Bạn vẫn có thể kéo 4 chấm vàng vào góc mái.'}
  finally{if(busy===ctl)busy=null;render()}}
+// dán ảnh: Ctrl+V ở bất kỳ đâu trên trang, hoặc nút Dán. Đã có ảnh thì ảnh dán vào thành mái mới, giống khi kéo thả
+const paste=async f=>{$('pasteMsg').textContent='';await openPhoto(f,!!PH);$('photoBand').scrollIntoView({block:'start'})},pasteBtn=async()=>{const say=t=>{$('pasteMsg').textContent=t};
+ let L;try{L=await navigator.clipboard.read()}catch(e){return say('Trình duyệt chưa cho đọc ảnh bằng nút này. Hãy nhấn Ctrl+V.')}
+ for(const c of L){const t=c.types.find(t=>/^image\/(png|jpeg|webp)$/.test(t));if(t)return paste(await c.getType(t))}say('Chưa có ảnh nào được sao chép. Hãy sao chép ảnh rồi thử lại.')};
+$('bPaste').onclick=$('bPaste2').onclick=pasteBtn;
+document.addEventListener('paste',e=>{const d=e.clipboardData,f=[...(d?.files||[])].find(f=>f.type.startsWith('image/'));if(!f||e.target.closest?.('input,textarea')&&d.types.includes('text/plain'))return;e.preventDefault();paste(f)});
 let more=false;$('file').addEventListener('change',e=>{openPhoto(e.target.files[0],more);more=false;e.target.value=''});$('file').addEventListener('cancel',()=>{more=false});$('drop').addEventListener('click',()=>{more=false});
 $('bMore').onclick=()=>{$('file').click();more=true};
 for(const n of['dragover','dragleave','drop'])$('photoBand').addEventListener(n,e=>{e.preventDefault();$('drop').classList.toggle('over',n=='dragover');if(n=='drop')openPhoto(e.dataTransfer.files[0],!!PH)});
