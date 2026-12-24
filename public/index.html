@@ -42,7 +42,7 @@ label.full{grid-column:1/-1}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
 #checks{list-style:none;margin:0;padding:0}
 #checks li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-#checks b{font-size:14px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+#checks b{font-size:14px}#checks .hd{display:block;font-weight:700;border-bottom:1px solid var(--ink);border-top:0;padding-top:18px}#ckSum{margin:0;font-weight:700}.strW{margin-top:34px}#strT .r{text-align:right}#strT td,#strT th{vertical-align:top}#strT small{display:block}#strT small.bad,#strT .bad{color:var(--bad)}#strT tfoot td{font-weight:500;font-size:14px;border-bottom:0}@media(max-width:560px){#strT,#strT .r,#strT tfoot td{font-size:13px}#strT td,#strT th{padding-right:6px}#strT small{font-size:12px}}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .bar{margin:0 0 14px}.bar div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .bar i{display:block;height:14px;background:var(--pv);margin-top:4px;min-width:2px}.bar.s i{background:var(--sun)}.bar.g i{background:var(--mute)}
 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
@@ -172,8 +172,8 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
 </section>
 
 <section class="band two">
-  <div><h2>Kiểm tra kỹ thuật</h2><ul id="checks"></ul></div>
-  <div><h2>Điện làm ra mỗi tháng</h2><div id="flow"></div><div class="money" id="money"></div></div>
+  <div><h2>Kiểm tra kỹ thuật</h2><p id="ckSum"></p><ul id="checks"></ul></div>
+  <div><h2>Điện làm ra mỗi tháng</h2><div id="flow"></div><div class="money" id="money"></div><div class="strW"><h3 class="sec">Chia chuỗi cho từng inverter</h3><table id="strT"></table></div></div>
 </section>
 
 <section class="band soft wide">
@@ -242,7 +242,7 @@ const DEF={basis:'bill',bill:2000000,kwh:600,kwpWant:6,nWant:10,prov:'Nghệ An'
  pv:'620',W:620,Voc:48.95,Vmp:40.9,Isc:16.15,Imp:15.16,pl:2382,pw:1134,pt:35,kg:28.2,bV:-.25,bP:-.29,tmin:5,
  dcac:1.2,invMode:'auto',iKW:5,iV:500,iLo:150,iHi:425,iM:2,iS:1,iI:27,
  day:40,peak:4,batMode:'auto',batPct:100,batKwh:10,batMod:'auto',dod:90,days:1,dBat:2,
- tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',pvLib:'',invLib:'',batLib:'',bE:10.24,bVn:51.2,bI:100};
+ tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',pvLib:'',invLib:'',batLib:'',bE:10.24,bVn:51.2,bI:100,invQ:0,strN:0};
 const mini=s=>s.mount=='mini'&&s.roofType=='ton',footName=s=>({ton:'Chân L',klip:'Kẹp tôn',ngoi:'Móc ngói'})[s.roofType];
 const supOk=s=>s.roofType=='ngoi'||s.roofType=='ton'&&s.mount!='mini',footN=(len,s)=>Math.max(2,Math.ceil((len-.6)/(s.roofType=='ngoi'?s.hookGap:s.foot)-1e-9)+1);
 // các ô riêng của từng mái; S giữ mái đang chọn, S.roofs giữ tất cả
@@ -258,7 +258,7 @@ const edges=(s,m)=>poly(s).map((p,i,P)=>{const q=P[(i+1)%4],x=q[0]-p[0],y=q[1]-p
 const inside=(E,h,c)=>{let lo=-1e9,hi=1e9;for(const[a,b,d]of E){const k=h?a:b,z=d-(h?b:a)*c;if(k>1e-9)hi=Math.min(hi,z/k);else if(k<-1e-9)lo=Math.max(lo,z/k);else if(z<-1e-6)return[0,-1]}return[lo,hi]};
 const KEY='vattu-dmt-v1';
 let S={...DEF},O={},X=[];
-const load=d=>{if(!d)return;if(d.S&&!d.S.ver&&d.S.margin===.3)d.S.margin=0;for(const k in DEF)if(d.S&&typeof d.S[k]===typeof DEF[k]&&Array.isArray(d.S[k])===Array.isArray(DEF[k]))S[k]=d.S[k];O=d.O||{};X=Array.isArray(d.X)?d.X:[]};
+const load=d=>{if(!d)return;if(d.S&&!d.S.ver&&d.S.margin===.3)d.S.margin=0;for(const k in DEF)if(d.S&&typeof d.S[k]===typeof DEF[k]&&Array.isArray(d.S[k])===Array.isArray(DEF[k]))S[k]=d.S[k];O=d.O||{};for(const k in O)if(/^inv[hg]/.test(k)&&O[k]?.q!=null){if(d.S&&!d.S.invQ)S.invQ=Math.min(60,Math.round(+O[k].q)||0);delete O[k].q}X=Array.isArray(d.X)?d.X:[]};
 let CTS=null;const save=()=>{CTS?.();try{localStorage.setItem(KEY,JSON.stringify({S,O,X,ct:C}))}catch(e){}};
 let C={id:'',name:'',note:'',t:0,base:0,on:false,as:[]};
 
@@ -282,7 +282,7 @@ g_one:[['roofType','Loại mái',{ton:'Mái tôn',klip:'Tôn kliplock, seamlock'
  ['dir','Hướng mái',{'1':'Nam','.98':'Đông Nam, Tây Nam','.94':'Đông, Tây','.9':'Đông Bắc, Tây Bắc','.87':'Bắc'}],['shade','Hao hụt do bóng che','%',0,0,90],['pit','Độ dốc mái','°',s=>!!s.pm[s.ph]?.top,0,60]],
 g_roof:[['face','Chiều đặt tấm khi tự xếp',{auto:'Tự chọn',p:'Dọc theo dốc mái',l:'Ngang'},s=>roofsOf(s).some(q=>q.roofType!='bt')],['margin','Chừa mép mái','m',0,0,5,.1],['clr','Chừa quanh vật cản','m',s=>s.obs.length>0,0,3,.1],
  ['dDC','Dây từ mái đến inverter','m',0,1,1000],['dAC','Dây từ inverter đến tủ điện','m',0,1,1000],['dGnd','Dây xuống cọc tiếp địa','m',0,1,500],['foot','Khoảng cách chân đỡ','m',s=>roofsOf(s).some(q=>!mini(q)&&q.roofType!='ngoi'),.4,3,.1],['hookGap','Khoảng cách móc ngói trên rail','m',s=>roofsOf(s).some(q=>q.roofType=='ngoi'),.4,3,.1],['railLen','Chiều dài một thanh rail','m',s=>roofsOf(s).some(q=>!mini(q)),1,7,.1]],
-g_pick:[['pv','Tấm pin',{620:'620 W (2382 × 1134 mm)',590:'590 W (2278 × 1134 mm)',x:'Tự nhập thông số'}],['invMode','Inverter',{auto:'Tự chọn cỡ phù hợp',x:'Tự nhập thông số'}],['batMod','Pin lưu trữ',{auto:'Chọn loại rẻ nhất','5.12':'5,12 kWh (100 Ah)','10.24':'10,24 kWh (200 Ah)','16':'16 kWh (314 Ah)',x:'Tự nhập thông số'},st]],
+g_pick:[['pv','Tấm pin',{620:'620 W (2382 × 1134 mm)',590:'590 W (2278 × 1134 mm)',x:'Tự nhập thông số'}],['invMode','Inverter',{auto:'Tự chọn cỡ phù hợp',x:'Tự nhập thông số'}],['invQ','Số lượng inverter (biến tần)','bộ',0,0,60],['strN','Tổng số chuỗi tấm pin','chuỗi',0,0,600],['batMod','Pin lưu trữ',{auto:'Chọn loại rẻ nhất','5.12':'5,12 kWh (100 Ah)','10.24':'10,24 kWh (200 Ah)','16':'16 kWh (314 Ah)',x:'Tự nhập thông số'},st]],
 g_pv:[['W','Công suất','W',cust,10,1000],['Voc','Voc','V',cust,1,200,.01],['Vmp','Vmp','V',cust,1,200,.01],['Isc','Isc','A',cust,.1,40,.01],['Imp','Imp','A',cust,.1,40,.01],['pl','Dài','mm',cust,300,3000],['pw','Rộng','mm',cust,300,2000],['pt','Dày khung','mm',cust,20,60],['kg','Nặng','kg',cust,1,60,.1],
  ['bV','Hệ số nhiệt Voc','%/°C',0,-1,0,.01],['bP','Hệ số nhiệt Pmax','%/°C',0,-1,0,.01],['tmin','Nhiệt độ thấp nhất trong năm','°C',0,-10,30]],
 g_inv:[['join','Nối chung chuỗi các mái cùng hướng',{'0':'Không, mỗi mái chuỗi riêng','1':'Có'},s=>s.roofs.length>1],['dcac','Tỉ lệ tấm pin / inverter tối đa','lần',0,.5,3,.05],
@@ -295,7 +295,8 @@ for(const g in FORM)$(g).innerHTML=FORM[g].map(f=>{const[id,l,u,,mn,mx,sp]=f;DEF
  const c=typeof u=='object'?`<select id="${id}">${Object.entries(u).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`
  :BIG.has(id)?`<input id="${id}" inputmode="numeric"><span>${u}</span>`:`<input id="${id}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${sp||'any'}"><span>${u}</span>`;
  return`<label id="l_${id}"${id=='basis'?' class="full"':''}>${l}<div class="box">${c}</div></label>`}).join('');
-const fill=()=>{for(const id in DEFN)$(id).value=BIG.has(id)?nf(S[id]):S[id];libSel()};
+const val=id=>BIG.has(id)?nf(S[id]):(id=='invQ'||id=='strN')&&!S[id]?'':S[id];
+const fill=()=>{for(const id in DEFN)$(id).value=val(id);libSel()};
 const shown=()=>{for(const id in DEFN){const c=DEFN[id][3];$('l_'+id).hidden=typeof c=='function'&&!c(S)}
  $('g_one').hidden=NS;$('oneNote').textContent=NS?'Chưa chọn mái nào. Bấm vào một mái để sửa loại mái, kích thước và hướng.':S.roofs.length>1?'Loại mái, kích thước, hướng và bóng che là của mái đang chọn. Mái nhiều nắng hơn được xếp trước.':'Nhà có nhiều mặt mái thì bấm Thêm mái.';
  $('l_rl').firstChild.data=isR(S)?'Chiều ngang mái':'Cạnh ngang dài nhất';$('l_algn').firstChild.data=S.shape=='tri'?'Đỉnh nằm ở':'Cạnh ngắn nằm ở';$('l_tl').firstChild.data=S.shape=='tri'?'Đỉnh cách mép trái':'Cạnh ngắn lệch từ mép trái';$('l_sup0').firstChild.data=S.sup=='v'?'Thanh đầu tiên cách mép trái':'Thanh đầu tiên cách nóc';
@@ -308,12 +309,27 @@ const split=(n,k)=>Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));
 const up=(l,x)=>l.find(v=>v>=x-1e-9);
 
 const lens=(sp,s)=>{const cold=s.Voc*(1+s.bV/100*(s.tmin-25)),hot=s.Vmp*(1+s.bP/100*45);return{cold,hot,nmax:Math.max(1,Math.min(Math.floor(sp.v/cold),Math.floor(sp.hi/s.Vmp))),nmin:Math.ceil(sp.lo/hot)}};
-function solve(cnt,sp,K,s){ // chia chuỗi: mỗi nhóm mái có chuỗi riêng, chuỗi chung một MPPT phải dài bằng nhau
+function solve(cnt,sp,K,s,km=1){ // chia chuỗi: mỗi nhóm mái có chuỗi riêng, chuỗi chung một MPPT phải dài bằng nhau
  const o=lens(sp,s),{nmax,nmin}=o,per=Math.min(sp.s,Math.floor(sp.i/s.Isc)),units=sp.m*K,cap=units*per,live=cnt.filter(n=>n).length;let used=0,ok=per>0,i=0;
- const Ls=cnt.map(n=>{if(!n)return[];i++;const k0=Math.max(1,Math.ceil(n/nmax),i==1?K-live+1:1);
+ // người dùng tự nhập số chuỗi: chia cho các nhóm mái theo số tấm, mỗi nhóm ít nhất một chuỗi
+ if(s.strN){const T=cnt.reduce((a,n)=>a+n,0),k=cnt.map(n=>n?1:0);for(let f=Math.min(s.strN,T)-live;f>0;f--){let b=-1;cnt.forEach((n,j)=>{if(k[j]<n&&(b<0||n/k[j]>cnt[b]/k[b]))b=j});if(b<0)break;k[b]++}
+  const Ls=cnt.map((n,j)=>{if(!n)return[];const a=n%k[j],z=split(n,k[j]);if(ok)used+=Math.ceil(a/per)+Math.ceil((k[j]-a)/per);if(Math.min(...z)<nmin||Math.max(...z)>nmax)ok=false;return z});return{...o,per,units,cap,Ls,L:Ls.flat(),ok:ok&&used<=units}}
+ const Ls=cnt.map(n=>{if(!n)return[];i++;const k0=Math.max(1,Math.ceil(n/nmax),i==1?Math.max(K,km)-live+1:1);
   for(let k=k0;ok&&k<=Math.min(cap,n);k++){const L=split(n,k);if(Math.min(...L)<nmin)break;const a=n%k,u=Math.ceil(a/per)+Math.ceil((k-a)/per);if(used+u+live-i<=units){used+=u;return L}}
   ok=false;return split(n,Math.min(n,Math.max(1,Math.ceil(n/nmax))))});
  return{...o,per,units,cap,Ls,L:Ls.flat(),ok}}
+
+// chia chuỗi về từng MPPT rồi về từng inverter: chuỗi chung MPPT phải cùng mái và cùng số tấm
+function share(r,sp,K){let id=0,over=false;const cl=r.Ls.flatMap(L=>{const m=new Map();for(const n of L){if(!m.has(n))m.set(n,[]);m.get(n).push(id++)}return[...m].map(([n,ids])=>({n,ids,u:Math.ceil(ids.length/Math.max(1,r.per))}))});
+ for(let f=r.units-cl.reduce((a,c)=>a+c.u,0);f>0;f--){const c=cl.filter(c=>c.u<c.ids.length).sort((a,b)=>b.ids.length/b.u-a.ids.length/a.u)[0];if(!c)break;c.u++}
+ const M=cl.flatMap(c=>{let p=0;return split(c.ids.length,c.u).map(k=>({n:c.n,k,ids:c.ids.slice(p,p+=k)}))}).sort((a,b)=>b.n*b.k-a.n*a.k),I=Array.from({length:K},()=>({m:[],n:0}));
+ for(const z of M){const l=I.filter(q=>q.m.length<sp.m);if(!l.length)over=true;const q=(l.length?l:I).reduce((a,b)=>b.n<a.n?b:a);q.m.push(z);q.n+=z.n*z.k}
+ for(const q of I)q.m.sort((a,b)=>a.ids[0]-b.ids[0]);I.sort((a,b)=>(a.m[0]?.ids[0]??1e9)-(b.m[0]?.ids[0]??1e9));return{I,over}}
+// chia chuỗi sao cho không inverter nào trống hoặc nhận quá nhiều tấm; top là số tấm tối đa mỗi inverter
+function deal(cnt,sp,K,s,top){const go=km=>{const r=solve(cnt,sp,K,s,km);Object.assign(r,share(r,sp,K));r.fair=r.I.every(q=>q.n&&q.n<=top);return r},r=go(1);if(K<2||s.strN||!r.ok)return r;
+ // nhiều inverter: thêm chuỗi nếu nhờ đó các inverter nhận số tấm gần bằng nhau
+ const even=q=>q.fair&&Math.max(...q.I.map(z=>z.n))<=Math.ceil(cnt.reduce((a,n)=>a+n,0)/K*1.1);let best=r;if(even(r))return r;
+ for(let k=r.L.length+1;k<=Math.min(r.cap,r.L.length+2*K);k++){const q=go(k);if(!q.ok)break;if(even(q))return q;if(q.fair&&!best.fair)best=q}return best}
 
 function layout(s){
  const g=.02,a=s.pl/1000,b=s.pw/1000,m=s.margin,flat=s.roofType=='bt',t=s.tilt*Math.PI/180,E=isR(s)?null:edges(s,m);
@@ -367,14 +383,14 @@ function calc(s){
  const groups=c=>keys.map(k=>ros.reduce((a,q)=>a+(q.key===k?c[q.i]:0),0)),sum=c=>c.reduce((a,b)=>a+b,0);
  // inverter
  const fam=INV[(bat?'h':'g')+(ph==3?3:1)],list=s.invMode=='x'?[{kw:s.iKW,v:s.iV,lo:s.iLo,hi:s.iHi,m:s.iM,s:s.iS,i:s.iI,p:0,src:0}]:fam.l.map(l=>({kw:l[0],m:l[1],s:l[2],i:l[3],p:l[4],src:l[5],v:fam.v,lo:fam.lo,hi:fam.hi}));
- const need=bat?s.peak:0,fits=(n,sp,K)=>sp.kw*K>=need&&n*s.W/1000<=sp.kw*K*s.dcac*1.03;let pick=null,K0=1;
- while(K0<60&&!list.some(sp=>fits(N,sp,K0)))K0++;
+ const Q=s.invQ|0,tol=man(s)?1:1.03,topOf=sp=>Math.floor(sp.kw*s.dcac*tol*1000/s.W+1e-6),need=bat?s.peak:0,fits=(n,sp,K)=>sp.kw*K>=need-1e-9&&n<=topOf(sp)*K;let pick=null,K0=Q||1;
+ while(!Q&&K0<60&&!list.some(sp=>fits(N,sp,K0)))K0++;
  // ưu tiên giữ hoặc thêm tấm, chỉ bớt tấm khi mái đã kín
  for(const[ds,K1]of !autos.length||s.basis=='n'?[[[0],60]]:[[[0,1,2],K0+1],[[-1,-2],K0+1],[[0,1,2,-1,-2],60]]){
-  for(let K=K0;K<=K1&&!pick;K++)for(const sp of list){for(const d of ds){const n0=N+d;if(n0<Math.max(1,fixN)||n0>Math.max(cap,1))continue;const c=alloc(n0,lens(sp,s).nmin),n=sum(c);if(n<1||!fits(n,sp,K))continue;
-   const r=solve(groups(c),sp,K,s);if(r.ok){pick={sp,K,n,r,c};break}}if(pick)break}
+  for(let K=K0;K<=(Q||K1)&&!pick;K++)for(const sp of list){for(const d of ds){const n0=N+d;if(n0<Math.max(1,fixN)||n0>Math.max(cap,1))continue;const c=alloc(n0,lens(sp,s).nmin),n=sum(c);if(n<1||!fits(n,sp,K))continue;
+   const r=deal(groups(c),sp,K,s,topOf(sp));if(r.ok&&r.fair){pick={sp,K,n,r,c};break}}if(pick)break}
   if(pick)break}
- if(!pick){let K=1,sp;for(;K<=60;K++){sp=list.find(x=>x.kw*K>=need&&N*s.W/1000<=x.kw*K*s.dcac*1.03);if(sp)break}sp=sp||list[list.length-1];K=Math.min(K,60);const c=alloc(N,lens(sp,s).nmin);pick={sp,K,n:sum(c),c,r:solve(groups(c),sp,K,s)}}
+ if(!pick){let K=Q||1,sp;for(;K<=(Q||60);K++){sp=list.find(x=>fits(N,x,K));if(sp)break}sp=sp||list[list.length-1];K=Q||Math.min(K,60);const c=alloc(N,lens(sp,s).nmin);pick={sp,K,n:sum(c),c,r:deal(groups(c),sp,K,s,topOf(sp))}}
  R.adj=pick.n-N;N=pick.n;const{sp,K,r}=pick;Object.assign(R,{N,sp,K,str:r,kwp:N*s.W/1000,kw:sp.kw*K});
  // xếp mái
  const per=ros.map(q=>{const n=pick.c[q.i];if(q.man)return{...q.man,cap:q.cap,n};if(!n)return{groups:[],cells:[],cap:q.cap,n};
@@ -458,6 +474,7 @@ function calc(s){
  add('ac'+ph+R.acA,`Cáp đồng ${ph==3?4:2} × ${nf(R.acA,1)} mm²`,'Cu/XLPE/PVC, từ inverter đến tủ điện tổng',Math.ceil(s.dAC*sf*(bat&&!off?2:1)*K),'m',(ph==3?4:2)*R.acA*5500+6000,0);
  add('mcbac'+ph+R.cbAC,`Aptomat AC ${poles}P ${R.cbAC} A`,bat&&!off?'Đường lưới vào và đường tải ra của mỗi inverter':'Đầu ra mỗi inverter',(bat&&!off?2:1)*K,'cái',cbp(R.cbAC)*(ph==3?2:1),0);
  if(bat&&!off)add('ats'+ph+R.cbAC,`Cầu dao đảo chiều ${poles}P ${up(CB,R.cbAC*(K>1?K:1))||1000} A`,'Chuyển tải về lưới khi bảo trì inverter',1,'cái',900000*(ph==3?1.6:1),0);
+ if(K>1){const a=up(CB,1.25*R.iac*K)||1000;add('mcbsum'+ph+a,`Aptomat AC tổng ${poles}P ${a} A`,`Gộp đầu ra của ${K} inverter`,1,'cái',cbp(a)*(ph==3?2:1),0)}
  add('rcd'+ph,`Chống dòng rò ${poles}P, loại A 30 mA`,'Cho đường tải ra; xem yêu cầu của hãng inverter',1,'cái',ph==3?1.4e6:750000,0);
  add('spdac'+ph,`Chống sét lan truyền AC ${ph==3?'3P+N':'1P+N'}`,'Type 2, 40 kA, 275 V',1,'bộ',ph==3?900000:450000,0);
  add('box'+(K>2?'L':''),'Tủ điện lắp aptomat','Ngăn DC và AC tách riêng, IP65 nếu đặt ngoài trời',K,'tủ',900000,0);
@@ -474,6 +491,7 @@ function calc(s){
  cat='Thi công';add('labor','Nhân công lắp đặt',nf(s.labor)+' đ mỗi kWp',+R.kwp.toFixed(2),'kWp',s.labor,0);if(s.other)add('other','Vận chuyển và chi khác','',1,'gói',s.other,1);
  R.B=B;
  // ---------- kiểm tra
+ const hd=t=>R.checks.push(['h',t]);hd('Số tấm');
  if(R.anyMan){const b=R.all.filter(z=>z.bad).length;b?ck('bad',`${b} tấm viền đỏ đang chồng nhau, sát mép mái hoặc đè lên vật cản. Kéo ra chỗ khác.`):ck('ok',`Đang dùng ${N} tấm, có mái bạn tự chỉnh bố trí, không tấm nào chồng nhau hay ra ngoài mép.`)}
  else if(!cap)ck('bad',ros.some(q=>q.s.obs.length)?'Không còn chỗ đặt tấm sau khi trừ mép mái và vật cản.':'Mái quá nhỏ, không đặt vừa tấm nào sau khi chừa mép. Kiểm tra lại kích thước mái.');
  else if(want>cap)ck('warn',`Cần ${want} tấm nhưng ${ros.length>1?'các mái':'mái'} chỉ đặt được ${cap} tấm. Đang tính theo sức chứa của mái.`);
@@ -481,13 +499,38 @@ function calc(s){
  per.forEach((z,i)=>{const w=ros.length>1?`Mái ${i+1}: `:'',t=ros[i].s.sup=='v'?'cầu phong':'xà gồ';if(z.off)ck('warn',`${w}${z.off} hàng ray không có ${t} nằm bên dưới để bắt chân. Đổi chiều đặt tấm, dời tấm hoặc gắn thêm thanh phụ.`);if(z.wide)ck('warn',`${w}${t} cách nhau ${nf(z.wide,2)} m, thưa hơn khoảng cách chân đỡ cho phép. Cần gắn thêm thanh phụ hoặc hỏi kỹ sư.`)});
  if(R.adj)ck('ok',`Đã ${R.adj>0?'thêm':'bớt'} ${Math.abs(R.adj)} tấm để chia chuỗi vừa với inverter.`);
  if(ros.length>1)per.forEach((z,i)=>{if(z.n)return;z.cap<r.nmin?ck('warn',`Mái ${i+1} chỉ đặt được ${z.cap} tấm, chưa đủ một chuỗi (cần ${r.nmin}) nên không dùng. Nếu cùng hướng với mái khác, bật nối chung chuỗi ở mục Inverter.`):ck('ok',`Chưa cần đặt tấm lên mái ${i+1}.`)})
+ const top=R.top=topOf(sp),iv=K>1?`${K} inverter`:'inverter',hiN=Math.max(...r.I.map(q=>q.n)),mxP=Math.min(top,sp.m*r.per*r.nmax)*K,idle=r.I.filter(q=>!q.n).length,cnt0=groups(pick.c),good=(c,k)=>{const n=sum(c);if(!fits(n,sp,k))return false;const q=deal(c,sp,k,s,top);return q.ok&&q.fair};
+ {const q=hiN*s.W/1000/sp.kw,all=R.kwp/R.kw;ck(hiN>top?'bad':q>s.dcac+1e-9?'warn':'ok',`Tấm pin bằng ${nf(all,2)} lần công suất ${iv}, mức cho phép ${nf(s.dcac,2)}.${K>1&&hiN*K>N?` Inverter nhận nhiều nhất là ${hiN} tấm, bằng ${nf(q,2)} lần.`:''}`)}
+ if(r.per>0&&r.nmin<=r.nmax)ck(N<=mxP?'ok':'bad',`${K} inverter nhận được tối đa ${mxP} tấm ${nf(s.W)} W, đang nối ${N} tấm.`);
+ if(idle)ck('bad',`${idle} inverter không có chuỗi nào. ${N} tấm chia chuỗi từ ${r.nmin} tấm chỉ đủ cho ${K-idle} inverter.`);
+ // gợi ý số inverter và số tấm gần nhất chia vừa
+ const bad=!r.ok||!r.fair,tip=[];if(bad&&r.per>0&&r.nmin<=r.nmax){if(s.strN&&fits(N,sp,K)){const q=deal(cnt0,sp,K,{...s,strN:0},top);if(q.ok&&q.fair)tip.push(`chia thành ${q.L.length} chuỗi`)}
+  for(let k=1;k<=60;k++)if(k!=K&&good(cnt0,k)){tip.push(`dùng ${k} inverter`);break}
+  if(cnt0.filter(Boolean).length==1){const at=n=>cnt0.map(c=>c?n:0);let a=N-1,b=N+1;while(a>0&&!good(at(a),K))a--;while(b<=Math.min(cap,N+200)&&!good(at(b),K))b++;const l=[a>0?a:0,b<=Math.min(cap,N+200)?b:0].filter(Boolean);if(l.length)tip.push(`đổi thành ${l.join(' hoặc ')} tấm`)}}
+ const hint=tip.length?` Có thể ${tip.join(', hoặc ')}.`:'';
+ if(!bad&&Q>1){let k=1;while(k<Q&&!good(cnt0,k))k++;if(k<Q)ck('warn',`Chỉ cần ${k} inverter là đủ cho ${N} tấm${need?` và tải ${nf(need,1)} kW`:''}. Bạn đang nhập ${Q}.`)}
+ hd('Số chuỗi');
+ const lo=Math.min(...r.L),hi=Math.max(...r.L),pm=Math.max(...r.I.flatMap(q=>q.m.map(z=>z.k)));
+ if(r.nmin>r.nmax)ck('bad',`Tấm pin và inverter này không hợp nhau: để đủ điện áp MPPT cần ${r.nmin} tấm nối tiếp, nhưng quá ${r.nmax} tấm là vượt điện áp cho phép.`);
+ else ck(lo>=r.nmin&&hi<=r.nmax?'ok':'bad',`Mỗi chuỗi có ${lo==hi?lo:lo+' đến '+hi} tấm, inverter cho phép ${r.nmin==r.nmax?r.nmin:`từ ${r.nmin} đến ${r.nmax}`} tấm.${lo<r.nmin?' Chuỗi quá ngắn, inverter không chạy đủ điện áp.':hi>r.nmax?' Chuỗi quá dài, điện áp vượt mức inverter.':''}`);
+ if(r.per>0)ck(Sn<=r.cap&&!r.over?'ok':'bad',`${Sn} chuỗi, ${iv} có ${r.units} MPPT, nhận tối đa ${r.cap} chuỗi.${r.over&&Sn<=r.cap?' Chuỗi khác số tấm hoặc khác mái không được chung một MPPT nên vẫn thiếu chỗ.':''}${r.per<sp.s?` Mỗi MPPT có ${sp.s} đầu vào nhưng dòng điện chỉ cho phép ${r.per} chuỗi.`:''}`);
+ if(bad&&r.per>0&&r.nmin<=r.nmax)ck('bad',(!s.strN&&N<r.nmin*K?`Quá ít tấm: ${K>1?`${K} inverter cần ít nhất ${r.nmin*K} tấm, mỗi inverter một chuỗi ${r.nmin} tấm`:`inverter này cần ít nhất ${r.nmin} tấm nối tiếp`}.`:r.ok?`Không chia đều được ${N} tấm: có inverter nhận tới ${hiN} tấm, mức tối đa là ${top} tấm.`:s.strN?`Chia ${N} tấm thành ${Sn} chuỗi không hợp với ${iv}.`:ros.length>1?'Số tấm trên từng mái không chia vừa chuỗi cho inverter. Có thể bật nối chung chuỗi các mái cùng hướng ở mục Inverter.':`${N} tấm không chia vừa ${r.cap} đầu vào chuỗi.`)+hint);
+ else if(!bad)ck('ok',pm>1?'Các chuỗi chung một MPPT có số tấm bằng nhau và cùng hướng.':'Mỗi chuỗi có một MPPT riêng.');
+ hd('Điện áp');
+ {const p=R.vocS/sp.v;ck(p>1?'bad':p>.97?'warn':'ok',`Điện áp chuỗi khi lạnh ${s.tmin}°C là ${nf(R.vocS)} V (${nM} tấm × ${nf(r.cold,1)} V), giới hạn inverter ${nf(sp.v)} V. ${p>1?`Vượt ${nf(R.vocS-sp.v)} V, có thể làm hỏng inverter. Tối đa ${r.nmax} tấm mỗi chuỗi.`:`Còn dư ${nf((1-p)*100)}%.${p>.97?' Sát giới hạn, kiểm tra lại nhiệt độ thấp nhất ở nơi lắp.':''}`}`)}
+ {const v=nM*s.Vmp*(1+s.bV/100*(s.tmin-25));ck(v>sp.hi?'warn':'ok',`Điện áp làm việc khi lạnh là ${nf(v)} V, MPPT cao nhất ${nf(sp.hi)} V.${v>sp.hi?' Inverter sẽ giảm công suất lúc trời lạnh.':''}`)}
+ ck(R.vHot>=sp.lo?'ok':'bad',`Điện áp chuỗi khi nóng là ${nf(R.vHot)} V (${nm} tấm × ${nf(r.hot,1)} V), MPPT cần từ ${nf(sp.lo)} V.`);
+ if(R.vocS>1000&&R.vocS<=sp.v)ck('warn','Điện áp chuỗi trên 1000 V. Tấm pin, dây, đầu nối và aptomat DC phải là loại 1500 V.');
+ hd('Dòng điện');
  if(r.per<1)ck('bad',`Dòng ngắn mạch tấm pin ${nf(s.Isc,1)} A vượt mức ${sp.i} A mỗi MPPT. Cần inverter khác.`);
- else if(!r.ok)ck('bad',N<r.nmin?`Quá ít tấm: inverter này cần ít nhất ${r.nmin} tấm nối tiếp. Tăng số tấm hoặc chọn inverter có điện áp MPPT thấp hơn.`:ros.length>1?`Số tấm trên từng mái không chia vừa chuỗi cho inverter này (mỗi chuỗi ${r.nmin}–${r.nmax} tấm, ${r.cap} đầu vào). Đổi số tấm, inverter, hoặc bật nối chung chuỗi các mái cùng hướng ở mục Inverter.`:`${N} tấm không chia đều được cho ${r.cap} đầu vào chuỗi (mỗi chuỗi ${r.nmin}–${r.nmax} tấm). Đổi số tấm hoặc inverter.`);
- ck(R.vocS<=sp.v?'ok':'bad',`Điện áp chuỗi khi lạnh ${s.tmin}°C là ${nf(R.vocS)} V, giới hạn inverter ${sp.v} V.`);
- ck(R.vHot>=sp.lo?'ok':'bad',`Điện áp chuỗi khi nóng là ${nf(R.vHot)} V, MPPT cần từ ${sp.lo} V.`);
- const q=R.kwp/R.kw;ck(q<=s.dcac*1.03?'ok':'bad',`Tấm pin bằng ${nf(q,2)} lần công suất inverter, mức cho phép ${nf(s.dcac,2)}.`);
+ else{const i=pm*s.Isc;ck(i>sp.i?'bad':i*1.1>sp.i?'warn':'ok',`Dòng ngắn mạch lớn nhất trên một MPPT là ${nf(i,1)} A${pm>1?` (${pm} chuỗi × ${nf(s.Isc,1)} A)`:''}, giới hạn ${nf(sp.i,1)} A.${i<=sp.i&&i*1.1>sp.i?' Sát giới hạn, tấm hai mặt kính có thể vượt khi nắng gắt.':''}`)}
+ if(pm>2)ck('warn',`Có ${pm} chuỗi nối chung một MPPT. Từ 3 chuỗi trở lên cần cầu chì riêng cho từng chuỗi.`);
+ {const t=R.iac*K;ck(ph==1&&t>63?'warn':'ok',`Mỗi inverter ra ${nf(R.iac,1)} A, dùng aptomat ${R.cbAC} A.${K>1?` Cả ${K} inverter ra ${nf(t,1)} A, aptomat tổng ${up(CB,1.25*t)||1000} A.`:''}${ph==1&&t>63?' Kiểm tra công tơ và dây điện lực 1 pha có chịu được không, hoặc chuyển sang 3 pha.':''}`)}
+ hd('Dây dẫn');
  ck(R.dcDrop<=s.vdDC?'ok':'warn',`Sụt áp DC ${nf(R.dcDrop,2)}% với dây ${R.dcA} mm².`);
  ck(R.acDrop<=s.vdAC&&R.acI>=R.cbAC?'ok':'bad',R.acI>=R.cbAC?`Sụt áp AC ${nf(R.acDrop,2)}% với dây ${nf(R.acA,1)} mm².`:'Dòng AC quá lớn cho một sợi cáp. Cần thiết kế tủ gom riêng.');
+ if(bat||R.surplus>.3*R.gen)hd(bat?'Pin lưu trữ và tải':'Điện dư');
+ if(bat){ck(R.kw>=s.peak-1e-9?'ok':'bad',`${K>1?`${K} inverter ra tổng cộng`:'Inverter ra'} ${nf(R.kw,1)} kW, tải lớn nhất ${nf(s.peak,1)} kW.`);if(K>1)ck('warn',`${K} inverter hybrid phải cùng mã và được hãng cho phép chạy song song. Kiểm tra số lượng tối đa trong datasheet.`)}
  if(R.batN){const q=R.batM,p=q.i?R.batN*q.v*q.i/1000:R.batK*.5;if(q.v>60)ck('warn',`Pin ${nf(q.v)} V là pin cao áp, chỉ dùng với inverter hybrid cao áp có dải điện áp pin phù hợp.`);ck(p>=s.peak?'ok':'warn',`${q.i?'Pin xả tối đa':'Pin xả êm (0,5C)'} được ${nf(p,1)} kW, tải lớn nhất ${nf(s.peak,1)} kW.${p<s.peak?' Kiểm tra dòng xả tối đa của pin hoặc thêm khối.':''}`)}
  if(!off&&R.kwh>0&&R.surplus>.3*R.gen)ck('warn',`Khoảng ${nf(R.surplus/R.gen*100)}% điện làm ra bị dư. Có thể giảm số tấm${bat?' hoặc thêm pin':' hoặc dùng hệ có pin'}.`);
  if(off&&R.gen<R.kwh)ck('bad','Điện làm ra không đủ cho nhu cầu của hệ độc lập.');
@@ -527,6 +570,11 @@ function draw(){if(onPic())return;const v=$('plan');if(v.dataset.k){v.removeAttr
  for(const[x,y,a,b]of s.obs)o+=`<rect x="${x0+x*W}" y="${y0+y*H}" width="${a*W}" height="${b*H}" fill="#ffd23f" fill-opacity=".85" stroke="#1b1614"/>`;
  o+=`<text x="${x0+W/2}" y="${y0+H+20}" text-anchor="middle" font-size="14" fill="#fff">${nf(s.rl,2)} m</text><text transform="translate(${x0-10} ${y0+H/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#fff">${nf(s.rw,2)} m</text>`;
  v.innerHTML=o}
+// bảng chia chuỗi, gộp các inverter giống hệt nhau
+const strTab=()=>{const r=R.str,sp=R.sp,s=S,g=[];R.str.I.forEach((q,i)=>{const k=q.m.map(z=>z.k+'x'+z.n).join();const p=g[g.length-1];p&&p.k==k?p.b=i:g.push({k,q,a:i,b:i})});
+ const c=(v,u,bad)=>`<td class="r${bad?' bad':''}">${nf(v,u=='A'?1:0)} ${u}${bad?'<small class="bad">vượt mức</small>':''}</td>`;
+ return`<thead><tr><th>MPPT</th><th>Nối vào</th><th class="r">Voc lạnh</th><th class="r">Vmp nóng</th><th class="r">Isc</th></tr></thead><tbody>`+g.map(({q,a,b})=>{const kw=q.n*s.W/1000,ra=kw/sp.kw;
+  return`<tr class="cat"><td colspan="5">Inverter ${a+1}${b>a?` ${b>a+1?'đến':'và'} ${b+1}, mỗi inverter`:''}: ${!q.n?'chưa nối tấm nào</td></tr>':`${q.n} tấm, ${nf(kw,2)} kWp, bằng <span class="${q.n>R.top?'bad':''}">${nf(ra,2)} lần</span> công suất</td></tr>`}`+q.m.map((z,i)=>`<tr><td>${i+1}${i>=sp.m?'<small class="bad">không có</small>':''}</td><td>${z.k} chuỗi × ${z.n} tấm${a==b?`<small>Chuỗi ${z.ids.map(x=>x+1).join(', ')}</small>`:''}</td>${c(z.n*r.cold,'V',z.n*r.cold>sp.v)}${z.n*r.hot<sp.lo?`<td class="r bad">${nf(z.n*r.hot)} V<small class="bad">quá thấp</small></td>`:c(z.n*r.hot,'V')}${c(z.k*s.Isc,'A',z.k*s.Isc>sp.i)}</tr>`).join('')+(q.m.length<sp.m?`<tr><td>${q.m.length+1}${sp.m>q.m.length+1?'–'+sp.m:''}</td><td colspan="4" class="mute">Để trống</td></tr>`:'')}).join('')+`</tbody><tfoot><tr><td colspan="2">Giới hạn của inverter</td><td class="r">tối đa ${nf(sp.v)} V</td><td class="r">từ ${nf(sp.lo)} V</td><td class="r">tối đa ${nf(sp.i,1)} A</td></tr></tfoot>`};
 const strTxt=()=>{const c={};R.str.L.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).reverse().map(([n,k])=>`${k} chuỗi ${n} tấm`).join(', ')};
 const tr=x=>x>=1e9?nf(x/1e9,2)+' tỷ':nf(x/1e6,1)+' triệu';
 function rows(){LIST=R.B.map(b=>({...b,q0:b.q,p0:b.p,q:O[b.id]?.q??b.q,p:O[b.id]?.p??b.p})).concat(X.map((x,i)=>({id:'x'+i,xi:i,cat:'Vật tư tự thêm',n:x.n,d:'',u:x.u,q:x.q,p:x.p,q0:x.q,p0:x.p,src:1})));
@@ -538,7 +586,8 @@ function rows(){LIST=R.B.map(b=>({...b,q0:b.q,p0:b.p,q:O[b.id]?.q??b.q,p:O[b.id]
 function render(){measure();sync();for(const k of['rl','rw','top','tl','algn'])if(document.activeElement!==$(k))$(k).value=S[k];shown();R=calc(S);for(const i of SEL)if(!R.cells.some(z=>z.id==i))SEL.delete(i);rows();
  $('figs').innerHTML=[[`${nf(R.kwp,2)} kWp`,`${R.N} tấm ${nf(S.W)} W`],[`${R.K>1?R.K+' × ':''}${nf(R.sp.kw,1)} kW`,`inverter ${S.phase} pha`],R.batN?[`${nf(R.batK,1)} kWh`,`pin lưu trữ, ${R.batN} khối`]:[`${nf(R.gen)} kWh`,'điện mỗi tháng']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('planNote').textContent=R.cells.length?`${strTxt()}. ${onPic()?'Bấm Xem sơ đồ để thấy số chuỗi trên từng tấm.':'Số trên tấm là chuỗi.thứ tự.'} Tổng tải tấm pin ${nf(R.load)} kg.${R.per.length>1?` Đang xem mái ${R.act+1}: ${R.cells.length} tấm.`:''}${R.man?' Bố trí đang tự chỉnh nên số tấm không đổi theo tiền điện; bấm Tự xếp lại để tính tự động.':''}`:R.cap>=R.N&&R.per.length>1?`Mái ${R.act+1} chưa cần đặt tấm nào.`:'Mái không đặt vừa tấm pin.';
- const T={ok:'Đạt',warn:'Cần xem',bad:'Không đạt'};$('checks').innerHTML=R.checks.map(([t,m])=>`<li><b class="${t}">${T[t]}</b><span>${esc(m)}</span></li>`).join('');
+ const T={ok:'Đạt',warn:'Cần xem',bad:'Không đạt'};{const c=k=>R.checks.filter(z=>z[0]==k).length,a=c('bad'),b=c('warn');$('ckSum').textContent=[a?`${a} mục không đạt`:'',b?`${b} mục cần xem`:''].filter(Boolean).join(', ')||'Mọi mục đều đạt';$('ckSum').className=a?'bad':b?'warn':'ok'}$('strT').innerHTML=strTab();if(S.invQ!=null)$('invQ').placeholder=`Tự tính: ${R.K}`,$('strN').placeholder=`Tự chia: ${R.str.L.length}`;
+ $('checks').innerHTML=R.checks.map(([t,m])=>t=='h'?`<li class="hd">${m}</li>`:`<li><b class="${t}">${T[t]}</b><span>${esc(m)}</span></li>`).join('');
  const mx=Math.max(R.kwh,R.gen,1),bar=(c,l,v)=>`<div class="bar ${c}"><div><span>${l}</span><b>${nf(v)} kWh</b></div><i style="width:${Math.min(100,v/mx*100)}%"></i></div>`;
  $('flow').innerHTML=bar('','Tấm pin làm ra',R.gen)+bar('','Dùng ngay ban ngày',R.direct)+(S.sys!='grid'?bar('','Dùng qua pin lưu trữ',R.viaBat):'')+bar('s','Dư ra',R.surplus)+bar('g',S.sys=='off'?'Còn thiếu':'Vẫn mua từ lưới',R.buy);
  const yr=R.save>0?TOT/(R.save*12):0;
@@ -802,13 +851,14 @@ const savePng=async()=>{try{await give(fname('bo-tri-tam-pin')+'.png',await phot
 // ---------- sự kiện
 const num=t=>{t=String(t).trim();return parseFloat(t.replace(/\./g,'').replace(',','.'))||0};
 document.addEventListener('input',e=>{const id=e.target.id,d=DEFN[id];if(!d)return;const v=e.target.value,lk={pv:'pv',invMode:'inv',batMod:'bat'}[id];if(lk){if(v.startsWith('L:')){const q=libGet(lk,v.slice(2));if(q)dsApply(lk,q);return}if(id=='invMode'&&v=='auto'&&S.invLib)$('dcac').value=S.dcac=DEF.dcac;S[LREF[lk]]=''}
- if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape')reshape(o);if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat(v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
-  if(['nWant','iM','iS'].includes(id))x=Math.max(1,Math.round(x));e.target.removeAttribute('aria-invalid');S[id]=x;if(['rl','rw','top','tl'].includes(id))S.fix=true;if(BIG.has(id)){e.target.value=nf(x)}}
+ if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape')reshape(o);if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat((id=='invQ'||id=='strN')&&!v.trim()&&!e.target.validity.badInput?0:v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
+  if(['nWant','iM','iS'].includes(id))x=Math.max(1,Math.round(x));if(id=='invQ'||id=='strN')x=Math.round(x);e.target.removeAttribute('aria-invalid');S[id]=x;if(['rl','rw','top','tl'].includes(id))S.fix=true;if(BIG.has(id)){e.target.value=nf(x)}}
  const own={W:'pvName',iKW:'invName',bE:'batName'}[id];if(own){S[own]='';S[own.replace('Name','Lib')]='';libSel()}if(id=='pv'&&PV[v]){Object.assign(S,PV[v]);fill()}
  render()});
-document.addEventListener('change',e=>{const id=e.target.id;if(DEFN[id]){if(typeof DEFN[id][2]!='object'){e.target.value=BIG.has(id)?nf(S[id]):S[id];e.target.removeAttribute('aria-invalid')}return}
+document.addEventListener('change',e=>{const id=e.target.id;if(DEFN[id]){if(typeof DEFN[id][2]!='object'){e.target.value=val(id);e.target.removeAttribute('aria-invalid')}return}
  const m=/^([qpn])_(.+)$/.exec(id);if(!m)return;const b=LIST.find(b=>b.id==m[2]);if(!b)return;
  if(b.xi!=null)X[b.xi][m[1]]=m[1]=='n'?e.target.value:Math.max(0,num(e.target.value));
+ else if(m[1]=='q'&&/^inv[hg]/.test(b.id)){S.invQ=Math.min(60,Math.round(num(e.target.value)));$('invQ').value=val('invQ')}
  else{const v=Math.max(0,num(e.target.value)),o=O[b.id]||(O[b.id]={}),b0=m[1]=='q'?b.q0:b.p0;if(v==b0)delete o[m[1]];else o[m[1]]=v}
  setTimeout(render)});
 $('f0').addEventListener('submit',e=>e.preventDefault());
