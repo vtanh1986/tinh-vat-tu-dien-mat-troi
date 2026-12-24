@@ -88,7 +88,7 @@ h3.sec{margin:22px 0 10px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-botto
 #photoMsg{font-weight:500}#photo .acts{margin-top:14px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}details>.grid{padding-bottom:22px}
-#dsBox{border:2px dashed var(--line);border-radius:8px;padding:16px;margin:0 0 20px}#dsBox.over{border-color:var(--roof);background:var(--bg)}#dsBox p{margin:6px 0 12px}#dsBox #dsMsg{margin:12px 0 0;font-weight:500}#dsMsg:empty{display:none}#dsOut h3{margin:18px 0 8px;overflow-wrap:anywhere}#dsOut label,#dsOut table{max-width:640px}#dsOut table{margin:12px 0}#dsBack{margin-top:10px}#dsBox details{border-bottom:0;margin-top:14px}#libL{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}#libL li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}#libL .hd{font-weight:700;border:0;padding-top:14px}#libL .lm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#libL .lm button{min-height:44px;font-size:14px;text-align:left}#libL .lm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}#libL b,#libL .lm button,#dsOut li{overflow-wrap:anywhere}#libL .x{flex:none}[id^=dn_]{margin:0;font-weight:500}[id^=dn_]:not(:empty){padding-bottom:18px}
+#dsBox{border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 20px}.dzs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}#dsBox .dz{display:grid;gap:4px;justify-items:start;text-align:left;padding:14px 16px;min-height:72px;border:2px dashed var(--line);border-radius:8px}#dsBox .dz b{font-size:16px}#dsBox .dz span{font-size:14px;font-weight:400}#dsBox .dz:hover,#dsBox .dz.over{border-color:var(--roof);background:var(--bg)}.dsq{margin-top:10px;align-items:center}#dsOut li button{min-height:44px;margin:6px 0}#dsBox p{margin:6px 0 12px}#dsBox #dsMsg{margin:12px 0 0;font-weight:500}#dsMsg:empty{display:none}#dsOut h3{margin:18px 0 8px;overflow-wrap:anywhere}#dsOut label,#dsOut table{max-width:640px}#dsOut table{margin:12px 0}#dsBack{margin-top:10px}#dsBox details{border-bottom:0;margin-top:14px}#libL{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}#libL li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}#libL .hd{font-weight:700;border:0;padding-top:14px}#libL .lm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#libL .lm button{min-height:44px;font-size:14px;text-align:left}#libL .lm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}#libL b,#libL .lm button,#dsOut li{overflow-wrap:anywhere}#libL .x{flex:none}[id^=dn_]{margin:0;font-weight:500}[id^=dn_]:not(:empty){padding-bottom:18px}
 #msg{font-size:14px;min-height:21px;margin:8px 0 0}
 a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:6px}
 #live{display:none}
@@ -121,7 +121,7 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
     <h1>Tính vật tư điện mặt trời</h1>
     <p class="mute">Sửa số bên dưới, danh sách vật tư tự tính lại. Số ban đầu là ví dụ.</p>
     <div class="grid" id="g_main"></div>
-  <h3 class="sec">Thiết bị</h3><div class="grid" id="g_pick"></div><div class="acts" style="margin-top:10px"><button type="button" id="dsAdd2">Thêm datasheet PDF</button></div>
+  <h3 class="sec">Thiết bị</h3><div class="grid" id="g_pick"></div><div class="acts dsq"><span>Thêm datasheet PDF cho:</span><button type="button" data-dk="pv">Tấm pin</button><button type="button" data-dk="inv">Inverter</button><button type="button" data-dk="bat">Pin lưu trữ</button></div>
     <h3 class="sec">Các mái sẽ lắp</h3><div class="tabs" id="tabs1" role="group" aria-label="Chọn mái"></div>
     <div class="grid" id="g_one"></div><p class="mute" id="oneNote" style="margin:10px 0 0"></p>
   </form>
@@ -185,8 +185,8 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
 <section class="band soft wide">
   <h2>Thông số chi tiết</h2>
   <p class="mute">Đã điền sẵn giá trị thường dùng. Khi đã chọn được thiết bị, hãy thêm datasheet vào thư viện hoặc nhập theo số của hãng.</p>
-  <div id="dsBox" class="noprint"><b>Thư viện thiết bị từ datasheet PDF</b><p class="mute">Chọn một hoặc nhiều file cùng lúc, hoặc kéo file vào đây. Trang tự nhận ra tấm pin, inverter, pin lưu trữ và lấy thông số từng mã. Đọc được file tiếng Anh, Việt, Trung, Đức. File PDF chỉ đọc trên máy bạn, trang chỉ lưu thông số.</p>
-   <div class="acts"><button type="button" class="main" id="dsAdd">Thêm datasheet PDF</button></div><input type="file" id="dsFile" accept="application/pdf,.pdf" multiple hidden>
+  <div id="dsBox" class="noprint"><b>Thư viện thiết bị từ datasheet PDF</b><p class="mute">Chọn loại thiết bị rồi chọn một hoặc nhiều file, hoặc kéo file thả vào đúng ô. File không đúng loại thì trang báo lại, không tự thêm. Đọc được file tiếng Anh, Việt, Trung, Đức. File PDF chỉ đọc trên máy bạn, trang chỉ lưu thông số.</p>
+   <div class="dzs"><button type="button" class="dz" data-dk="pv"><b>Tấm pin</b><span>Thêm datasheet PDF</span></button><button type="button" class="dz" data-dk="inv"><b>Inverter (biến tần)</b><span>Thêm datasheet PDF</span></button><button type="button" class="dz" data-dk="bat"><b>Pin lưu trữ</b><span>Thêm datasheet PDF</span></button></div><input type="file" id="dsFile" accept="application/pdf,.pdf" multiple hidden>
    <div id="dsOut"></div><p id="dsMsg" role="status"></p><button type="button" id="dsBack" hidden>Hoàn tác, trả lại số cũ</button>
    <details id="libBox" open hidden><summary id="libN"></summary><p class="mute">Bấm vào mã để dùng cho công trình đang mở. Mã đang dùng có nền đậm.</p><ul id="libL"></ul></details></div>
   <details open><summary>Mái và khoảng cách đi dây</summary><div class="grid" id="g_roof"></div></details>
@@ -1052,19 +1052,23 @@ const dsShow=()=>{const o=$('dsOut');if(!DS){o.innerHTML='';return}const m=DS.li
  <table><thead><tr><th>Thông số</th><th class="r">Trong file</th><th class="r">Đang dùng</th></tr></thead><tbody>${DSF[DS.kind].filter(k=>!ZERO.has(k)||m.v[k]!=null).map(k=>`<tr><td>${DEFN[k][1]}</td><td class="r">${m.v[k]==null?'Không thấy':`<b>${dsVal(k,m.v[k])}</b>`}</td><td class="r">${ZERO.has(k)&&!S[k]?'Chưa biết':dsVal(k,S[k])}</td></tr>`).join('')}</tbody></table>
  <p>${miss.length?`Không thấy ${miss.map(k=>DEFN[k][1]).join(', ')} trong file, bạn cần tự nhập sau khi áp dụng. `:''}${esc(m.note||'')} So lại với file trước khi áp dụng.</p><div class="acts"><button type="button" class="main" id="dsOk">Áp dụng</button><button type="button" id="dsNo">Bỏ</button></div>`};
 const dsSay=t=>{$('dsMsg').textContent=t};
-const dsRead=async f=>{if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return'không phải file PDF';if(f.size>4e7)return'lớn hơn 40 MB';
+// k: loại người dùng đã chọn. File khớp loại khác thì trả về {w}, không tự thêm
+const dsRead=async(f,k)=>{if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return'không phải file PDF';if(f.size>4e7)return'lớn hơn 40 MB';
  let L;try{L=await readPdf(f)}catch(e){return!PDFJS?'không tải được bộ đọc PDF, kiểm tra mạng rồi thử lại':e?.name=='PasswordException'?'file có mật khẩu':'không mở được, có thể file bị hỏng'}
  if(L.reduce((a,l)=>a+l.t.length,0)<150)return'là ảnh quét, không có chữ để đọc. Hãy tải bản PDF gốc của hãng';
- for(const k of['pv','inv','bat']){let l=null;try{l=READ[k](L)}catch(e){console.error(e)}if(!l)continue;const file=f.name.replace(/\.pdf$/i,'').slice(0,80);
-  l=l.map(q=>libClean({...q,k,file,r2:2})).filter(Boolean);if(l.length)return l}
- return'không tìm thấy bảng thông số tấm pin, inverter hay pin lưu trữ'};
-const dsMany=async fs=>{fs=[...fs];if(!fs.length)return;const run=++dsRun;DS=null;dsShow();$('dsBack').hidden=true;const good=[],bad=[];
- for(const[i,f]of fs.entries()){dsSay(fs.length>1?`Đang đọc ${i+1}/${fs.length}: ${f.name}`:'Đang đọc file…');const r=await dsRead(f);if(run!=dsRun)return;typeof r=='string'?bad.push([f.name,r]):good.push(r)}
+ for(const i of[k,...Object.keys(DSK).filter(i=>i!=k)]){let l=null;try{l=READ[i](L)}catch(e){console.error(e)}if(!l)continue;const file=f.name.replace(/\.pdf$/i,'').slice(0,80);
+  l=l.map(q=>libClean({...q,k:i,file,r2:2})).filter(Boolean);if(l.length)return i==k?l:{w:l}}
+ return`không tìm thấy bảng thông số ${DSK[k][1]}`};
+let dsWrong=[],dsKind0='pv';
+const dsMany=async(fs,k)=>{fs=[...fs];if(!fs.length)return;const run=++dsRun;DS=null;dsWrong=[];dsShow();$('dsBack').hidden=true;const good=[],bad=[],wrong=[];
+ for(const[i,f]of fs.entries()){dsSay(fs.length>1?`Đang đọc ${i+1}/${fs.length}: ${f.name}`:'Đang đọc file…');const r=await dsRead(f,k);if(run!=dsRun)return;typeof r=='string'?bad.push([f.name,r]):r.w?wrong.push(r.w):good.push(r)}
+ await dsFin(good,bad,wrong,k,run)};
+const dsFin=async(good,bad,wrong,k,run)=>{dsKind0=k;const n=good.length+bad.length+wrong.length;dsWrong=wrong;
  const all=good.flat(),cur=Object.keys(MODE).map(k=>[k,S[MODE[k]]=='x'?libGet(k,S[LREF[k]]):null]);let er='',up='';if(all.length)er=await libAdd(all);for(const[k,c]of cur){if(!c||libGet(k,c.id)||S[LREF[k]]!=c.id)continue;const q=libAll().find(q=>q.k==k&&q.name==c.name&&q.lab==c.lab);if(!q)continue;
   for(const i in q.v)if(S[i]===c.v[i]||c.v[i]==null&&S[i]===DEF[i])S[i]=q.v[i];S[LREF[k]]=q.id;up+=` Đã cập nhật ${DSK[k][1]} ${q.name||q.lab} đang dùng.`}if(up){fill();render()}if(run!=dsRun)return;
- if(fs.length==1&&good.length){DS={kind:good[0][0].k,list:good[0],i:0,file:good[0][0].file};dsShow();$('dsOk').focus({preventScroll:true})}
- else if(fs.length>1)$('dsOut').innerHTML=`<ul class="src">${good.map(l=>{const m=DSF[l[0].k].filter(i=>!ZERO.has(i)&&l.some(q=>q.v[i]==null));return`<li><b>${esc(l[0].file)}</b>: ${DSK[l[0].k][1]}, ${l.length} mã${m.length?`. Không thấy ${m.map(i=>DEFN[i][1]).join(', ')}`:''}</li>`}).join('')}${bad.map(([n,r])=>`<li><b>${esc(n)}</b>: ${esc(r)}</li>`).join('')}</ul>`;
- dsSay((all.length?`Đã thêm ${all.length} mã vào thư viện. Chọn mã ở ô Tấm pin, Inverter, Pin lưu trữ.${up}`:'')+(fs.length==1&&bad.length?`Chưa đọc được: ${bad[0][1]}.`:'')+(er?' '+er:''));$('dsBox').scrollIntoView({block:'nearest'})};
+ if(n==1&&good.length){DS={kind:good[0][0].k,list:good[0],i:0,file:good[0][0].file};dsShow();$('dsOk').focus({preventScroll:true})}
+ else if(n>1||wrong.length)$('dsOut').innerHTML=`<ul class="src">${wrong.map((l,i)=>`<li><b>${esc(l[0].file)}</b>: đây là datasheet ${DSK[l[0].k][1]}, không phải ${DSK[k][1]}, nên chưa thêm. <button type="button" data-dw="${i}">Thêm vào ${DSK[l[0].k][0]}</button></li>`).join('')}${good.map(l=>{const m=DSF[l[0].k].filter(i=>!ZERO.has(i)&&l.some(q=>q.v[i]==null));return`<li><b>${esc(l[0].file)}</b>: ${DSK[l[0].k][1]}, ${l.length} mã${m.length?`. Không thấy ${m.map(i=>DEFN[i][1]).join(', ')}`:''}</li>`}).join('')}${bad.map(([n,r])=>`<li><b>${esc(n)}</b>: ${esc(r)}</li>`).join('')}</ul>`;
+ dsSay((all.length?`Đã thêm ${all.length} mã ${DSK[good[0][0].k][1]} vào thư viện. Chọn mã ở ô ${DSK[good[0][0].k][0]}.${up}`:'')+(wrong.length?`${all.length?' ':''}${wrong.length} file không đúng loại đã chọn, chưa thêm.`:'')+(n==1&&bad.length?`Chưa đọc được: ${bad[0][1]}.`:'')+(er?' '+er:''));$('dsBox').scrollIntoView({block:'nearest'})};
 // ---------- thư viện thiết bị: mã lấy từ datasheet, chọn thẳng trong ô mẫu
 const LIBKEY='vattu-dmt-thuvien',MODE={pv:'pv',inv:'invMode',bat:'batMod'},LNAME={pv:'pvName',inv:'invName',bat:'batName'},LREF={pv:'pvLib',inv:'invLib',bat:'batLib'};
 let LIB={t:0,l:[]},SHARED=null,LADM=false,libArm='';
@@ -1097,14 +1101,19 @@ const libStart=async()=>{try{const d=JSON.parse(localStorage.getItem(LIBKEY));if
 $('dsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='dsNo'){DS=null;dsShow();dsSay('')}
  else if(b.id=='dsBack'){Object.assign(S,dsOld);b.hidden=true;fill();render();dsSay('Đã trả lại số trước đó.')}
+ else if(b.dataset.dw){const l=dsWrong[b.dataset.dw],run=++dsRun;$('dsBack').hidden=true;dsFin([l],[],dsWrong.filter(q=>q!=l),dsKind0,run)}
  else if(b.dataset.lp){const q=libAll().find(z=>z.id==b.dataset.lp);if(q){DS=null;dsShow();dsApply(q.k,q);$('dsBack').hidden=false;dsDone(q.k,q)}}
  else if(b.dataset.ld){const k=b.dataset.ld;if(libArm!=k){libArm=k;libSel();setTimeout(()=>{if(libArm==k){libArm='';libSel()}},4000);return}libArm='';const m=/^(pv|inv|bat)f([^]*)$/.exec(k);libDel(libAll().filter(q=>q.k==m[1]&&q.file==m[2]).map(q=>q.id))}
  else if(b.id=='dsOk'){const k=DS.kind,m=DS.list[DS.i];DS=null;dsApply(k,m);dsShow();$('dsBack').hidden=false;$(DSK[k][2]).closest('details').open=true;
   dsDone(k,m)}});
 $('dsBox').addEventListener('change',e=>{if(e.target.id=='dsSel'){DS.i=+e.target.value;dsShow();$('dsSel').focus({preventScroll:true})}});
 $('sys').addEventListener('change',()=>{if(/Hòa lưới/.test($('dsMsg').textContent))dsSay('')});
-$('dsFile').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';dsMany(l)});for(const i of['dsAdd','dsAdd2'])$(i).onclick=()=>$('dsFile').click();
-for(const n of['dragover','dragleave','drop'])$('dsBox').addEventListener(n,e=>{e.preventDefault();$('dsBox').classList.toggle('over',n=='dragover');if(n=='drop')dsMany(e.dataTransfer.files)});
+let dsKind='pv';
+$('dsFile').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';dsMany(l,dsKind)});
+for(const b of document.querySelectorAll('[data-dk]'))b.onclick=()=>{dsKind=b.dataset.dk;$('dsFile').click()};
+// kéo thả: ô nào nhận loại đó, thả ra ngoài ba ô thì nhắc chọn loại
+for(const n of['dragover','dragleave','drop'])$('dsBox').addEventListener(n,e=>{e.preventDefault();const z=e.target.closest?.('.dz');for(const q of $('dsBox').querySelectorAll('.dz'))q.classList.toggle('over',n=='dragover'&&q==z);
+ if(n=='drop')z?dsMany(e.dataTransfer.files,z.dataset.dk):dsSay('Chưa biết file thuộc loại nào. Hãy thả vào đúng ô Tấm pin, Inverter hoặc Pin lưu trữ.')});
 // ---------- file .xlsx (zip không nén)
 function xlsx(){const te=new TextEncoder(),ct=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=ct[(c^x)&255]^(c>>>8);return~c>>>0};
  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
