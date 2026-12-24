@@ -76,6 +76,18 @@ test('trang khác không gửi lệnh thay được; đăng xuất và hết h�
   const copy = { ...(await ad('/')).c }; assert.equal((await ad('/dang-xuat', {})).status, 303);
   const back = await jar()('/quan-tri', null, { cookie: `__Host-phien=${copy['__Host-phien']}` }); assert.equal(back.status, 302);
 });
+test('thư viện thiết bị: mọi người đọc, chỉ quản trị sửa', async () => {
+  const { jar, login } = setup(), ad = jar(), u = jar(), d = { id: 'abc123', k: 'pv', name: "O'Pin", v: { W: 600 } };
+  assert.equal((await jar()('/api/thiet-bi')).status, 401);
+  await login(ad, { email: 'sep@gmail.com' }); await ad('/api/nguoi-dung', { emails: 'tho@gmail.com' }); await login(u, { email: 'tho@gmail.com' });
+  assert.deepEqual(await (await ad('/api/thiet-bi')).json(), { admin: true, items: [] });
+  assert.deepEqual((await (await ad('/api/thiet-bi', { add: [d, { ...d, id: 'abc124' }] })).json()).items.length, 2);
+  assert.equal((await u('/api/thiet-bi', { del: ['abc123'] })).status, 403);
+  const seen = await (await u('/api/thiet-bi')).json(); assert.equal(seen.admin, false); assert.deepEqual(seen.items[0], d);
+  for (const bad of [{}, { add: [{ ...d, id: '<b>' }] }, { add: [{ ...d, k: 'x' }] }, { add: [{ ...d, name: 'x'.repeat(3000) }] }, { add: Array(501).fill(d) }]) assert.equal((await ad('/api/thiet-bi', bad)).status, 400);
+  assert.equal((await ad('/api/thiet-bi', { add: [d] }, { origin: 'https://evil.com' })).status, 403);
+  assert.equal((await (await ad('/api/thiet-bi', { del: ['abc123'], add: [] })).json()).items.length, 1);
+});
 test('chuẩn hóa Gmail', () => {
   assert.equal(emailKey(' A.B+c@GoogleMail.com '), 'ab@gmail.com');
   assert.equal(emailKey('a.b@congty.vn'), 'a.b@congty.vn');

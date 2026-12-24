@@ -96,6 +96,30 @@ async function removeUser(req, env) {
   return reply({ users: await listUsers(env) });
 }
 
+// Thư viện thiết bị dùng chung: ai đăng nhập cũng đọc được, chỉ người quản trị sửa.
+// Bảng tự tạo khi chưa có nên không cần chạy lại schema.sql.
+const deviceTable = (env) => env.DB.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL)').run();
+async function listDevices(env, admin) {
+  await deviceTable(env);
+  const { results } = await env.DB.prepare('SELECT data FROM devices ORDER BY created, id LIMIT 3000').all();
+  return reply({ admin, items: results.map((r) => JSON.parse(r.data)) });
+}
+
+async function changeDevices(req, env) {
+  const body = await req.json().catch(() => null);
+  const isId = (id) => typeof id === 'string' && /^[a-z0-9]{4,20}$/.test(id);
+  const del = Array.isArray(body?.del) ? body.del.filter(isId) : [];
+  const add = Array.isArray(body?.add) ? body.add : [];
+  const rows = add.filter((d) => d && isId(d.id) && ['pv', 'inv', 'bat'].includes(d.k) && JSON.stringify(d).length <= 2000).map((d) => ({ id: d.id, data: JSON.stringify(d) }));
+  if (add.length > 500 || rows.length !== add.length || del.length > 3000 || (!rows.length && !del.length)) return reply({ error: 'Dữ liệu thiết bị không hợp lệ.' }, 400);
+  await deviceTable(env);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM devices WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(del)),
+    env.DB.prepare("INSERT OR REPLACE INTO devices (id, data, created) SELECT json_extract(value, '$.id'), json_extract(value, '$.data'), ? FROM json_each(?)").bind(Date.now(), JSON.stringify(rows)),
+  ]);
+  return listDevices(env, true);
+}
+
 async function handle(req, env) {
   const url = new URL(req.url);
   const path = url.pathname;
@@ -119,6 +143,7 @@ async function handle(req, env) {
     return page(loginPage(env.GOOGLE_CLIENT_ID, loginNonce, nonce), nonce, [cookie(NONCE, loginNonce, 3600)]);
   }
 
+  if (path === '/api/thiet-bi' && !post) return listDevices(env, user.role === 'admin');
   if (path === '/quan-tri' || path.startsWith('/api/')) {
     if (user.role !== 'admin') {
       return path === '/quan-tri' ? new Response(null, { status: 302, headers: { ...BASE, location: '/' } }) : reply({ error: 'Chỉ người quản trị làm được việc này.' }, 403);
@@ -128,6 +153,7 @@ async function handle(req, env) {
       return page(adminPage(user.email, nonce), nonce);
     }
     if (path === '/api/nguoi-dung') return post ? addUsers(req, env) : reply({ users: await listUsers(env) });
+    if (path === '/api/thiet-bi') return changeDevices(req, env);
     if (path === '/api/xoa-quyen' && post) return removeUser(req, env);
     return reply({ error: 'Không có mục này.' }, 404);
   }

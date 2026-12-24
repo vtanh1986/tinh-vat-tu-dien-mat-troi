@@ -13,3 +13,6 @@ CREATE TABLE sessions (
   exp INTEGER NOT NULL
 );
 CREATE INDEX sessions_key ON sessions(key);
+
+-- Thư viện thiết bị lấy từ datasheet, data là JSON (Worker cũng tự tạo bảng này nếu chưa có)
+CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL);

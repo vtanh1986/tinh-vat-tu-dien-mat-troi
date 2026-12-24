@@ -21,4 +21,4 @@ Sửa `public/index.html` rồi đẩy lên nhánh `main`. Cloudflare tự đưa
 
 ## Dữ liệu
 
-Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không gửi lên máy chủ. Máy chủ chỉ lưu danh sách Gmail được vào và lần đăng nhập gần nhất. Dùng "Tải file sao lưu" để chuyển sang máy khác.
+Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không gửi lên máy chủ. Máy chủ chỉ lưu danh sách Gmail được vào, lần đăng nhập gần nhất và thư viện thiết bị (thông số đọc từ datasheet, không lưu file PDF). Người quản trị thêm, xóa thiết bị; mọi người được đăng nhập đều chọn được. Thiết bị do người khác thêm chỉ nằm trên trình duyệt của họ. Dùng "Tải file sao lưu" để chuyển sang máy khác.
