@@ -42,7 +42,7 @@ label.full{grid-column:1/-1}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
 #checks{list-style:none;margin:0;padding:0}
 #checks li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-#checks b{font-size:14px}#checks .hd{display:block;font-weight:700;border-bottom:1px solid var(--ink);border-top:0;padding-top:18px}#ckSum{margin:0;font-weight:700}.strW{margin-top:34px}#strT .r{text-align:right}#strT td,#strT th{vertical-align:top}#strT small{display:block}#strT small.bad,#strT .bad{color:var(--bad)}#strT tfoot td{font-weight:500;font-size:14px;border-bottom:0}@media(max-width:560px){#strT,#strT .r,#strT tfoot td{font-size:13px}#strT td,#strT th{padding-right:6px}#strT small{font-size:12px}}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+#checks b{font-size:14px}#checks .hd{display:block;font-weight:700;border-bottom:1px solid var(--ink);border-top:0;padding-top:18px}#ckSum{margin:0;font-weight:700}.strW{margin-top:34px}#strT .r,#diaT .r{text-align:right}#strT td,#strT th{vertical-align:top}#strT small{display:block}#strT small.bad,#strT .bad{color:var(--bad)}#strT tfoot td{font-weight:500;font-size:14px;border-bottom:0}@media(max-width:560px){#strT,#strT .r,#strT tfoot td{font-size:13px}#strT td,#strT th{padding-right:6px}#strT small{font-size:12px}}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .bar{margin:0 0 14px}.bar div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .bar i{display:block;height:14px;background:var(--pv);margin-top:4px;min-width:2px}.bar.s i{background:var(--sun)}.bar.g i{background:var(--mute)}
 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
@@ -185,7 +185,7 @@ a{color:inherit}ul.src{padding-left:20px;font-size:15px}ul.src li{margin-bottom:
 <section class="band noprint" id="diaBand">
   <div class="head"><div><h2>Sơ đồ đấu nối</h2><p class="mute" style="margin:0">Vẽ theo số chuỗi, số inverter, aptomat và cỡ dây đang tính. Đổi thiết bị thì sơ đồ đổi theo.</p></div>
   <div class="acts"><button type="button" class="main" id="diaPng">Lưu ảnh sơ đồ</button><button type="button" id="diaPrint">In sơ đồ</button></div></div>
-  <p id="diaMsg" role="status"></p><div id="dia" tabindex="0" role="region" aria-label="Sơ đồ đấu nối, kéo ngang để xem hết"></div>
+  <p id="diaMsg" role="status"></p><div id="dia" tabindex="0" role="region" aria-label="Sơ đồ đấu nối, kéo ngang để xem hết"></div><h3 class="sec" style="margin-top:22px">Số dây từng đường</h3><p class="mute" style="margin:0 0 8px">Số cạnh vạch chéo trên sơ đồ là số sợi dây. Dây từ tủ ra ổ cắm, đèn trong nhà không tính ở đây.</p><div style="overflow-x:auto"><table id="diaT"></table></div>
 </section>
 
 <section class="band noprint" id="frBand" hidden>
@@ -261,7 +261,7 @@ const DEF={basis:'bill',bill:2000000,kwh:600,kwpWant:6,nWant:10,prov:'Nghệ An'
  dir:'1',shade:3,margin:0,ver:2,dDC:20,dAC:10,dGnd:15,foot:1.2,railLen:4.2,tilt:10,
  pv:'620',W:620,Voc:48.95,Vmp:40.9,Isc:16.15,Imp:15.16,pl:2382,pw:1134,pt:35,kg:28.2,bV:-.25,bP:-.29,tmin:5,
  dcac:1.2,invMode:'auto',iKW:5,iV:500,iLo:150,iHi:425,iM:2,iS:1,iI:27,
- day:40,peak:4,batMode:'auto',batPct:100,batKwh:10,batMod:'auto',dod:90,days:1,dBat:2,
+ day:40,peak:4,pk1:0,pk2:0,pk3:0,dSum:2,batMode:'auto',batPct:100,batKwh:10,batMod:'auto',dod:90,days:1,dBat:2,
  tariff:'home',flat:3500,vat:8,sell:0,labor:1500000,other:0,spare:10,vdDC:1.5,vdAC:1.5,clr:.2,obs:[],quad:[],man:[],cao:[],gia:[],pos:[],lowE:'d',hE:3.5,face:'auto',fix:false,pit:15,ph:'',rid:'a',roofs:[],act:0,pm:{},join:'0',shape:'rect',top:5,algn:'c',tl:0,sup:'',supG:1,sup0:.3,mount:'rail',hookGap:1.5,lines:'3',planPic:true,hw:true,pvName:'',invName:'',batName:'',pvLib:'',invLib:'',batLib:'',bE:10.24,bVn:51.2,bI:100,invQ:0,strN:0,strOn:false,strM:[],sh0:-1,iBLo:0,iBHi:0,iBC:0,iBD:0,iPar:0,bLo:0,bHi:0,bIc:0,bPar:0,stH:2.5,stL:.3,stX:2.5,stY:2.5,stC:'90x90x2',stK:'50x100x2',stG:'40x80x1.8',stB:'40x40x1.4',stW:'125',stT:'B',stZ:8,stKg:22000,stLb:10000,stF:0,stD:.8};
 // ---------- khung sắt thép: giàn nâng cao, khung thấp, nhà xe. Mặt khung là một mặt phẳng nghiêng, mép dưới của khu đặt khung là phía thấp
 const isF=s=>['gian','thap','xe'].includes(s.roofType),flatOf=s=>s.roofType=='bt'||isF(s),gapRow=s=>s.roofType=='bt'||s.roofType=='thap',anyF=s=>roofsOf(s).some(isF);
@@ -373,7 +373,7 @@ g_one:[['roofType','Loại mái',{ton:'Mái tôn',klip:'Tôn kliplock, seamlock'
  ['sup','Xà gồ, cầu phong đỡ mái',{'':'Chưa biết, chia đều chân',h:'Xà gồ chạy ngang mái',v:'Cầu phong chạy dọc dốc'},supOk],['supG','Khoảng cách giữa các thanh','m',s=>supOk(s)&&!!s.sup,.2,5,.01],['sup0','Thanh đầu tiên cách nóc','m',s=>supOk(s)&&!!s.sup,0,5,.01],
  ['dir','Hướng mái',{'1':'Nam','.98':'Đông Nam, Tây Nam','.94':'Đông, Tây','.9':'Đông Bắc, Tây Bắc','.87':'Bắc'}],['shade','Hao hụt do bóng che','%',0,0,90],['pit','Độ dốc mái','°',s=>!!s.pm[s.ph]?.top&&!isF(s),0,60]],
 g_roof:[['face','Chiều đặt tấm khi tự xếp',{auto:'Tự chọn',p:'Dọc theo dốc mái',l:'Ngang'},s=>roofsOf(s).some(q=>!gapRow(q))],['margin','Chừa mép mái','m',0,0,5,.1],['clr','Chừa quanh vật cản','m',s=>s.obs.length>0,0,3,.1],
- ['dDC','Dây từ mái đến inverter','m',0,1,1000],['dAC','Dây từ inverter đến tủ điện','m',0,1,1000],['dGnd','Dây xuống cọc tiếp địa','m',0,1,500],['foot','Khoảng cách chân đỡ','m',s=>roofsOf(s).some(q=>!mini(q)&&!isF(q)&&q.roofType!='ngoi'),.4,3,.1],['hookGap','Khoảng cách móc ngói trên rail','m',s=>roofsOf(s).some(q=>q.roofType=='ngoi'),.4,3,.1],['railLen','Chiều dài một thanh rail','m',s=>roofsOf(s).some(q=>!mini(q)&&!isF(q)),1,7,.1]],
+ ['dDC','Dây từ mái đến inverter','m',0,1,1000],['dAC','Dây từ inverter đến tủ điện','m',0,1,1000],['dSum','Cáp tổng từ aptomat tổng đến tủ','m',()=>R?.K>1,.5,1000,.5],['dGnd','Dây xuống cọc tiếp địa','m',0,1,500],['foot','Khoảng cách chân đỡ','m',s=>roofsOf(s).some(q=>!mini(q)&&!isF(q)&&q.roofType!='ngoi'),.4,3,.1],['hookGap','Khoảng cách móc ngói trên rail','m',s=>roofsOf(s).some(q=>q.roofType=='ngoi'),.4,3,.1],['railLen','Chiều dài một thanh rail','m',s=>roofsOf(s).some(q=>!mini(q)&&!isF(q)),1,7,.1]],
 g_st:[['stC','Thép làm cột',tubes(),anyF],['stK','Thép làm kèo',tubes(),anyF],['stG','Thép làm xà gồ',tubes(),anyF],['stB','Thép làm giằng',tubes(),anyF],
  ['stW','Vùng áp lực gió',{65:'I, 65 kg/m²',95:'II, 95 kg/m²',125:'III, 125 kg/m²',155:'IV, 155 kg/m²',185:'V, 185 kg/m²'},anyF],['stT','Địa hình quanh nhà',{A:'Trống trải, ven biển, giữa đồng',B:'Thưa nhà, xóm làng',C:'Phố nhiều nhà cao san sát'},anyF],['stZ','Độ cao mặt sàn đặt khung so với đất','m',s=>roofsOf(s).some(q=>isF(q)&&q.roofType!='xe'),0,100,.5],
  ['stKg','Giá thép hộp mạ kẽm','đ/kg',anyF,0,1e6],['stLb','Gia công, lắp dựng khung','đ/kg',anyF,0,1e6],['stF','Cạnh móng vuông','m',s=>roofsOf(s).some(q=>q.roofType=='xe'),0,3,.1],['stD','Chiều sâu móng','m',s=>roofsOf(s).some(q=>q.roofType=='xe'),.3,3,.1]],
@@ -382,7 +382,7 @@ g_pv:[['W','Công suất','W',cust,10,1000],['Voc','Voc','V',cust,1,200,.01],['V
  ['bV','Hệ số nhiệt Voc','%/°C',0,-1,0,.01],['bP','Hệ số nhiệt Pmax','%/°C',0,-1,0,.01],['tmin','Nhiệt độ thấp nhất trong năm','°C',0,-10,30]],
 g_inv:[['join','Nối chung chuỗi các mái cùng hướng',{'0':'Không, mỗi mái chuỗi riêng','1':'Có'},s=>s.roofs.length>1],['dcac','Tỉ lệ tấm pin / inverter tối đa','lần',0,.5,3,.05],
  ['iKW','Công suất AC','kW',man,.3,500,.1],['iV','Điện áp DC tối đa','V',man,50,1500],['iLo','MPPT thấp nhất','V',man,10,1000],['iHi','MPPT cao nhất','V',man,50,1500],['iM','Số MPPT','',man,1,30],['iS','Chuỗi mỗi MPPT','',man,1,10],['iI','Isc tối đa mỗi MPPT','A',man,1,200],['iBLo','Điện áp pin thấp nhất','V',mb,0,1500],['iBHi','Điện áp pin cao nhất','V',mb,0,1500],['iBC','Dòng sạc pin tối đa','A',mb,0,2000],['iBD','Dòng xả pin tối đa','A',mb,0,2000],['iPar','Số bộ chạy song song tối đa','bộ',mb,0,99]],
-g_bat:[['day','Phần điện dùng ban ngày','%',0,0,100],['peak','Tải lớn nhất cùng lúc','kW',st,0,500,.1],['batMode','Dung lượng pin',{auto:'Tính từ điện dùng ban đêm',x:'Tự nhập'},s=>s.sys=='hybrid'],['batPct','Pin gánh điện đêm','%',s=>s.sys=='hybrid'&&s.batMode=='auto',0,200],['batKwh','Dung lượng cần','kWh',s=>s.sys=='hybrid'&&s.batMode=='x',0,5000,.1],['days','Số ngày dự phòng không nắng','ngày',s=>s.sys=='off',.5,10,.5],
+g_bat:[['day','Phần điện dùng ban ngày','%',0,0,100],['peak','Tải lớn nhất cùng lúc','kW',st,0,500,.1],...[1,2,3].map(n=>['pk'+n,`Tải lớn nhất pha ${n}, để trống là chia đều`,'kW',s=>s.phase=='3'&&st(s),0,200,.1]),['batMode','Dung lượng pin',{auto:'Tính từ điện dùng ban đêm',x:'Tự nhập'},s=>s.sys=='hybrid'],['batPct','Pin gánh điện đêm','%',s=>s.sys=='hybrid'&&s.batMode=='auto',0,200],['batKwh','Dung lượng cần','kWh',s=>s.sys=='hybrid'&&s.batMode=='x',0,5000,.1],['days','Số ngày dự phòng không nắng','ngày',s=>s.sys=='off',.5,10,.5],
  ['bE','Dung lượng một khối','kWh',batx,.3,500,.01],['bVn','Điện áp danh định','V',batx,12,1000,.1],['bI','Dòng xả tối đa mỗi khối','A',batx,1,1000],['bIc','Dòng sạc tối đa mỗi khối','A',batx,0,1000],['bLo','Điện áp làm việc thấp nhất','V',batx,0,1500,.1],['bHi','Điện áp làm việc cao nhất','V',batx,0,1500,.1],['bPar','Số khối song song tối đa','khối',batx,0,999],['dod','Độ xả sâu cho phép','%',st,20,100],['dBat','Dây từ pin đến inverter','m',st,.3,30,.1]],
 g_eco:[['tariff','Giá điện đang mua',{home:'Sinh hoạt 5 bậc',flat:'Một giá (kinh doanh, sản xuất)'}],['flat','Giá điện chưa VAT','đ/kWh',s=>!home(s),0,20000],['vat','VAT tiền điện','%',0,0,20],['sell','Giá bán điện dư','đ/kWh',s=>s.sys!='off',0,20000],['labor','Nhân công lắp đặt','đ/kWp',0,0,1e8],['other','Vận chuyển, chi khác','đ',0,0,1e10],['spare','Dự phòng dây dẫn','%',0,0,50],['vdDC','Sụt áp DC tối đa','%',0,.3,5,.1],['vdAC','Sụt áp AC tối đa','%',0,.3,5,.1]]};
 const BIG=new Set(['bill','labor','other','stKg','stLb']),DEFN={};
@@ -390,7 +390,7 @@ for(const g in FORM)$(g).innerHTML=FORM[g].map(f=>{const[id,l,u,,mn,mx,sp]=f;DEF
  const c=typeof u=='object'?`<select id="${id}">${Object.entries(u).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`
  :BIG.has(id)?`<input id="${id}" inputmode="numeric"><span>${u}</span>`:`<input id="${id}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${sp||'any'}"><span>${u}</span>`;
  return`<label id="l_${id}"${id=='basis'?' class="full"':''}>${l}<div class="box">${c}</div></label>`}).join('');
-const ZERO=new Set(['stF','invQ','strN','iBLo','iBHi','iBC','iBD','iPar','bLo','bHi','bIc','bPar']),val=id=>BIG.has(id)?nf(S[id]):ZERO.has(id)&&!S[id]?'':S[id];
+const ZERO=new Set(['pk1','pk2','pk3','stF','invQ','strN','iBLo','iBHi','iBC','iBD','iPar','bLo','bHi','bIc','bPar']),val=id=>BIG.has(id)?nf(S[id]):ZERO.has(id)&&!S[id]?'':S[id];
 for(const i of ZERO)$(i).placeholder=i=='stF'?'Tự tính':'Chưa biết';
 const fill=()=>{for(const id in DEFN)$(id).value=val(id);libSel()};
 const shown=()=>{for(const id in DEFN){const c=DEFN[id][3];$('l_'+id).hidden=typeof c=='function'&&!c(S)}
@@ -592,17 +592,19 @@ function calc(s){
   add('cos'+c,`Đầu cos đồng ${c} mm²`,'Kèm ống co nhiệt',4*sets*K+4*(R.batN-1),'cái',15000,0);
   add('mccbdc','Aptomat hoặc cầu chì DC cho pin '+(up(CB,1.1*ib)||1000)+' A',`2P, từ ${nf(Math.max(80,Math.ceil(R.batM.v*1.2/10)*10))} V DC trở lên`,K,'cái',ib>250?2.2e6:1.3e6,0)}
  R.dia={spd:vdc<=600?600:vdc,pe,sum:up(CB,1.25*R.iac*K)||1000,...pbat};
+ const AR=(bat&&!off?2:1),acM=Math.ceil(s.dAC*sf*AR*K);let main=null;if(K>1){const I=R.dia.sum;let n=1;while(T[T.length-1][1]*n<I)n++;const A=T.find(t=>t[1]*n>=I)[0];main={n,A,pe:A<=16?A:A<=35?16:A/2,m:Math.ceil(s.dSum*sf*AR)*n}}
+ R.dia.main=main;R.wm={acM,dc:`${nf(R.dcRed)} m đỏ, ${nf(R.dcBlk)} m đen`,ac:`${nf(acM)} m cáp, ${nf(acM)} m PE`,sum:main?`${nf(main.m)} m cáp, ${nf(main.m)} m PE`:'',bat:`${nf(Math.ceil(2*(pbat.sets||1)*s.dBat*K+1.2*(R.batN-1)))} m`,pe:'',gnd:''};
  cat='Phần điện AC và tủ điện';
- add('ac'+ph+R.acA,`Cáp đồng ${ph==3?4:2} × ${nf(R.acA,1)} mm²`,'Cu/XLPE/PVC, từ inverter đến tủ điện tổng',Math.ceil(s.dAC*sf*(bat&&!off?2:1)*K),'m',(ph==3?4:2)*R.acA*5500+6000,0);
+ add('ac'+ph+R.acA,`Cáp đồng ${ph==3?4:2} × ${nf(R.acA,1)} mm²`,'Cu/XLPE/PVC, từ inverter đến tủ điện tổng',acM,'m',(ph==3?4:2)*R.acA*5500+6000,0);if(main)add('acsum'+ph+main.A,`Cáp đồng ${ph==3?4:2} × ${nf(main.A,1)} mm², cáp tổng`,`Từ aptomat tổng đến tủ điện${main.n>1?`, ${main.n} cáp chạy song song`:''}`,main.m,'m',(ph==3?4:2)*main.A*5500+6000,0);
  add('mcbac'+ph+R.cbAC,`Aptomat AC ${poles}P ${R.cbAC} A`,bat&&!off?'Đường lưới vào và đường tải ra của mỗi inverter':'Đầu ra mỗi inverter',(bat&&!off?2:1)*K,'cái',cbp(R.cbAC)*(ph==3?2:1),0);
  if(bat&&!off)add('ats'+ph+R.cbAC,`Cầu dao đảo chiều ${poles}P ${up(CB,R.cbAC*(K>1?K:1))||1000} A`,'Chuyển tải về lưới khi bảo trì inverter',1,'cái',900000*(ph==3?1.6:1),0);
- if(K>1){const a=up(CB,1.25*R.iac*K)||1000;add('mcbsum'+ph+a,`Aptomat AC tổng ${poles}P ${a} A`,`Gộp đầu ra của ${K} inverter`,1,'cái',cbp(a)*(ph==3?2:1),0)}
+ if(K>1){const a=up(CB,1.25*R.iac*K)||1000;add('mcbsum'+ph+a,`Aptomat AC tổng ${poles}P ${a} A`,AR>1?`Gộp ${K} inverter, một cái đường LƯỚI, một cái đường TẢI`:`Gộp đầu ra của ${K} inverter`,AR,'cái',cbp(a)*(ph==3?2:1),0)}
  add('rcd'+ph,`Chống dòng rò ${poles}P, loại A 30 mA`,'Cho đường tải ra; xem yêu cầu của hãng inverter',1,'cái',ph==3?1.4e6:750000,0);
  add('spdac'+ph,`Chống sét lan truyền AC ${ph==3?'3P+N':'1P+N'}`,'Type 2, 40 kA, 275 V',1,'bộ',ph==3?900000:450000,0);
  add('box'+(K>2?'L':''),'Tủ điện lắp aptomat','Ngăn DC và AC tách riêng, IP65 nếu đặt ngoài trời',K,'tủ',900000,0);
  cat='Tiếp địa và phụ kiện';
  add('pe6','Cáp tiếp địa vàng xanh 1 × 6 mm²','Nối khung pin và rail về tủ',Math.ceil((s.dDC+G*(s.pl/1000+1))*sf),'m',18000,0);
- add('peac'+pe,`Dây PE vàng xanh 1 × ${nf(pe,1)} mm²`,'Đi cùng cáp AC',Math.ceil(s.dAC*sf*K),'m',pe*3000,0);
+ R.wm.pe=nf(Math.ceil((s.dDC+G*(s.pl/1000+1))*sf))+' m';R.wm.gnd=nf(Math.ceil(s.dGnd*sf))+' m';if(main)add('pesum'+main.pe,`Dây PE vàng xanh 1 × ${nf(main.pe,1)} mm², cáp tổng`,'Đi cùng cáp tổng',main.m,'m',main.pe*3000,0);add('peac'+pe,`Dây PE vàng xanh 1 × ${nf(pe,1)} mm²`,'Đi cùng mỗi cáp AC',R.wm.acM,'m',pe*3000,0);
  add('pe16','Cáp đồng thoát sét 1 × 16 mm²','Từ tủ xuống cọc',Math.ceil(s.dGnd*sf),'m',55000,0);
  add('rod','Cọc tiếp địa mạ đồng D16 × 2,4 m','Đóng thêm nếu điện trở đất trên 4 Ω, kèm kẹp cọc',3,'cọc',180000,0);
  if(Gs)add('stlug','Kẹp tiếp địa khung thép','Mỗi khung hai điểm nối đất',2*stl.length,'cái',25000,0);
@@ -656,6 +658,10 @@ function calc(s){
  ck(R.dcDrop<=s.vdDC?'ok':'warn',`Sụt áp DC ${nf(R.dcDrop,2)}% với dây ${R.dcA} mm².`);
  ck(R.acDrop<=s.vdAC&&R.acI>=R.cbAC?'ok':'bad',R.acI>=R.cbAC?`Sụt áp AC ${nf(R.acDrop,2)}% với dây ${nf(R.acA,1)} mm².`:'Dòng AC quá lớn cho một sợi cáp. Cần thiết kế tủ gom riêng.');
  if(bat||R.surplus>.3*R.gen)hd(bat?'Pin lưu trữ và tải':'Điện dư');
+ if(bat&&ph==3){const q=phaseKW(s),c=R.kw/3,t=q.kw.map((v,i)=>[v,i+1]),o=t.filter(z=>z[0]>c+1e-9),M=Math.max(...q.kw);
+  if(o.length)ck(M>R.kw/2+1e-9?'bad':'warn',`Tải ${o.map(z=>`pha ${z[1]} ${nf(z[0],1)} kW`).join(', ')}, inverter chia đều chỉ cấp ${nf(c,1)} kW mỗi pha. Chuyển bớt tải sang pha khác, hoặc dùng inverter tổng từ ${nf(Math.ceil(M*3))} kW.${M>R.kw/2+1e-9?'':' Một số inverter cho một pha ra cao hơn mức chia đều, xem datasheet.'}`);
+  else ck('ok',q.n==3?`Tải 3 pha đang chia đều ${nf(q.kw[0],1)} kW mỗi pha, inverter cấp được ${nf(c,1)} kW mỗi pha. Nhập tải từng pha ở mục Pin lưu trữ và phụ tải để kiểm tra đúng hơn.`:`Tải 3 pha ${q.kw.map(v=>nf(v,1)).join(', ')} kW, inverter cấp được ${nf(c,1)} kW mỗi pha.`);
+  if(q.sum>R.kw+1e-9&&!o.length)ck('warn',`Ba pha cộng lại ${nf(q.sum,1)} kW, lớn hơn ${nf(R.kw,1)} kW của inverter.`);else if(!q.n&&q.sum<s.peak-.05)ck('warn',`Ba pha cộng lại ${nf(q.sum,1)} kW, nhỏ hơn ô Tải lớn nhất cùng lúc ${nf(s.peak,1)} kW. Xem lại số đã nhập.`)}
  if(bat){ck(R.kw>=s.peak-1e-9?'ok':'bad',`${K>1?`${K} inverter ra tổng cộng`:'Inverter ra'} ${nf(R.kw,1)} kW, tải lớn nhất ${nf(s.peak,1)} kW.`);
   if(K>1)ck(iB.p?K<=iB.p?'ok':'bad':'warn',iB.p?`${K} inverter chạy song song, hãng cho phép tối đa ${iB.p} bộ. Phải dùng cùng một mã.`:`${K} inverter hybrid phải cùng mã và được hãng cho phép chạy song song. Kiểm tra số lượng tối đa trong datasheet.`)}
  if(R.batN){const q=R.batM,x=batx(s),n=R.batN,lo=x&&s.bLo||0,hi=x&&s.bHi||0,rg=lo&&hi?`${nf(lo,1)}–${nf(hi,1)} V`:`${nf(q.v,1)} V`,one=q.i||q.e*500/q.v,dis=n*one,inD=K*iB.d,use=inD?Math.min(dis,inD):dis,p=use*q.v/1000,fit=!iB.hi||q.v>=iB.lo&&q.v<=iB.hi;
@@ -757,6 +763,25 @@ function draw(){if(onPic())return;const v=$('plan');if(v.dataset.k){v.removeAttr
  for(const[x,y,a,b]of s.obs)o+=`<rect x="${x0+x*W}" y="${y0+y*H}" width="${a*W}" height="${b*H}" fill="#ffd23f" fill-opacity=".85" stroke="#1b1614"/>`;
  o+=`<text x="${x0+W/2}" y="${y0+H+20}" text-anchor="middle" font-size="14" fill="#fff">${nf(s.rl,2)} m</text><text transform="translate(${x0-10} ${y0+H/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#fff">${nf(s.rw,2)} m</text>`;
  v.innerHTML=o}
+// ---------- số dây: gạch chéo trên đường dây, thanh cái trong tủ và bảng dây dưới sơ đồ
+const LN=ph=>ph==3?['L1','L2','L3','N']:['L','N'],WC={L1:'#8b4a1c',L2:'#1b1614',L3:'#8a8580',L:'#8b4a1c',N:'#1a4f9c',PE:'#5c7a00'};
+// tải lớn nhất từng pha: pha bỏ trống nhận đều phần còn lại của tải lớn nhất cùng lúc
+const phaseKW=s=>{const v=[s.pk1,s.pk2,s.pk3].map(x=>+x||0),n=v.filter(x=>!x).length,sum=v.reduce((a,b)=>a+b,0),e=n?Math.max(0,s.peak-sum)/n:0;return{kw:v.map(x=>x||e),n,sum:sum+e*n}};
+const acTxt=(ph,A,pe)=>`${ph==3?4:2} × ${nf(A,1)} + PE ${nf(pe,1)} mm²`;
+function busbar(y0,R,s,g){const{tx,box,ln,dot,gnd,C}=g,ph=+s.phase,off=s.sys=='off',hyb=s.sys=='hybrid',K=R.K,d=R.dia,L=LN(ph),W=[...L,'PE'],P=ph==3?'4P':'2P',by=W.map((_,i)=>y0+52+i*20),pe=by[by.length-1],y1=pe+36,CB=`${K>1?'CB tổng':'CB'} ${P} ${K>1?d.sum:R.cbAC} A`,xA=640,xR=790,wA=110,wR=116,nb=by[L.length-1];
+ box(20,y0,1290,y1-y0+66,C.mu,'#fcfbfa');tx(32,y0+24,`Thanh cái trong tủ điện: ${W.length} dây (${W.join(', ')})`,14,'start',700);tx(1298,y0+24,'Sau chống dòng rò, N và PE đi riêng, không nối chung.',12.5,'end',400,C.mu);
+ W.forEach((w,i)=>{tx(32,by[i]+4.5,w,13,'start',700,WC[w]);ln(WC[w],[62,by[i]],[1298,by[i]])});
+ const tap=(x,a,b,ws,top,w=140)=>{box(x-w/2,y1,w,48,C.ac);tx(x,y1+20,a,13,'middle',700);if(b)tx(x,y1+38,b,12,'middle',400,C.mu);ws.forEach((w,i)=>{const X=x+(i-(ws.length-1)/2)*16,j=W.indexOf(w),Y=top&&w!='PE'?top:by[j];ln(WC[w],[X,Y],[X,y1]);if(Y==by[j])dot(X,Y,WC[w])})};
+ if(!off)tap(140,'Công tơ điện lực',`${L.length} dây`,L);tap(off?180:300,'Chống sét AC',`SPD ${ph==3?'3P+N':'1P+N'}, Type 2`,W);tap(off?400:460,hyb?'Inverter, cổng LƯỚI':off?'Inverter, cổng TẢI':'Inverter, cổng AC',CB,W);
+ const dev=(x,w,a,b)=>{box(x,by[0]-12,w,nb-by[0]+24,C.ac);const m=(by[0]+nb)/2;tx(x+w/2,m-3,a,12.5,'middle',700);tx(x+w/2,m+13,b,12,'middle',400,C.mu)};
+ if(hyb){tap(xA+wA/2,'Inverter, cổng TẢI',CB,W,nb+12);dev(xA,wA,'Đảo chiều',`${P} ${up(CBS,R.cbAC*K)||1000} A`)}dev(xR,wR,'Chống dòng rò',`${P}, 30 mA`);
+ if(ph==3){const q=phaseKW(s);[1,2,3].forEach((n,i)=>tap(972+i*129,`Tải pha ${n}`,s.sys=='grid'?`L${n}, N, PE`:`Lớn nhất ${nf(q.kw[i],1)} kW`,['L'+n,'N','PE'],0,120))}else tap(1110,'Tải trong nhà',s.sys=='grid'?'':`Lớn nhất ${nf(s.peak,1)} kW`,W);
+ return y1+66+18}
+function wireTab(){const s=S,d=R.dia,ph=+s.phase,K=R.K,L=LN(ph),hyb=s.sys=='hybrid',off=s.sys=='off',ac=[...L,'PE'],m=R.wm,rows=[['Chuỗi tấm pin đến inverter','2 (+, −)',R.str.L.length,`1 × ${R.dcA} mm²`,m.dc],[`Inverter đến ${K>1?'aptomat tổng':'tủ điện'}${hyb?', cổng LƯỚI và cổng TẢI':''}`,`${ac.length} (${ac.join(', ')})`,(hyb?2:1)*K,acTxt(ph,R.acA,d.pe),m.ac]];
+ if(d.main)rows.push(['Aptomat tổng đến tủ điện',`${ac.length*d.main.n} (${ac.join(', ')}${d.main.n>1?`, mỗi loại ${d.main.n} sợi`:''})`,hyb?2:1,acTxt(ph,d.main.A,d.main.pe),m.sum]);
+ if(R.batN)rows.push(['Pin lưu trữ đến inverter',`${2*d.sets} (${d.sets>1?`${d.sets} sợi +, ${d.sets} sợi −`:'+, −'})`,K,`1 × ${d.bc} mm²`,m.bat]);
+ rows.push(['Khung pin, rail về tủ','1 (PE)',1,'1 × 6 mm²',m.pe],['Tủ điện xuống cọc tiếp địa','1 (PE)',1,'1 × 16 mm²',m.gnd]);
+ return`<thead><tr><th>Đường dây</th><th>Số dây mỗi đường</th><th class="r">Số đường</th><th>Cỡ dây</th><th class="r">Mua</th></tr></thead><tbody>${rows.map(([a,b,c,e,f])=>`<tr><td>${a}</td><td><b>${b}</b></td><td class="r">${nf(c)}</td><td>${e}</td><td class="r">${f}</td></tr>`).join('')}</tbody>`}
 // ---------- sơ đồ đấu nối: vẽ lại từ kết quả tính, luôn nền trắng để in và gửi thợ
 const span=a=>{const o=[];for(const x of a.map(x=>x+1).sort((p,q)=>p-q)){const l=o[o.length-1];l&&l[1]==x-1?l[1]=x:o.push([x,x])}return o.map(([p,q])=>q>p+1?p+'–'+q:q>p?p+', '+q:p).join(', ')};
 function diagram(){const s=S,r=R.str,sp=R.sp,d=R.dia,ph=+s.phase,off=s.sys=='off',hyb=s.sys=='hybrid',K=R.K,C={dc:'#b3261e',ac:'#1a4f9c',bt:'#1f7a3d',pe:'#5c7a00',ink:'#1b1614',mu:'#5d544f'};let o='';
@@ -768,24 +793,26 @@ function diagram(){const s=S,r=R.str,sp=R.sp,d=R.dia,ph=+s.phase,off=s.sys=='off
  const wrap=(t,n)=>{const L=[''];for(const w of String(t).split(/(?<=[\s\-/])/)){const k=L.length-1;if((L[k]+w).trim().length<=n||!L[k])L[k]+=w;else L.push(w)}if(L.length>2){L.length=2;L[1]=L[1].trim().slice(0,n-1)+'…'}return L.map(q=>q.trim())};
  // mỗi inverter một ô; trên 4 bộ thì gộp các bộ giống nhau
  const G=[];r.I.forEach((q,i)=>{const k=q.m.map(z=>z.k+'x'+z.n).join(),p=G[G.length-1];K>4&&!r.wire&&p&&p.k==k?p.b=i:G.push({k,q,a:i,b:i})});
- const ports=[...hyb?['LƯỚI']:[],off||hyb?'TẢI':'AC',...R.batN?['PIN']:[]],name=wrap(man(s)&&s.invName||`Inverter ${bat2(s)} ${nf(sp.kw,1)} kW`,24),wire=(ph==3?4:2)+' × '+nf(R.acA,1)+' mm²',RH=86,X=560,W=190;
+ const ports=[...hyb?['LƯỚI']:[],off||hyb?'TẢI':'AC',...R.batN?['PIN']:[]],name=wrap(man(s)&&s.invName||`Inverter ${bat2(s)} ${nf(sp.kw,1)} kW`,24),wire=acTxt(ph,R.acA,d.pe),nW=ph==3?5:3,PL=ph==3?'4P':'2P',mark=(x,y,n,c)=>{ln(c,[x-5,y+8],[x+5,y-8]);tx(x,y+22,n,13,'middle',700,c)},RH=86,X=560,W=190;
  let y=84;const P={};for(const g of G){const m=g.q.m,n=g.b-g.a+1,h=74+Math.max(m.length*RH,ports.length*66);
   box(X,y,W,h,C.ink,'#f7f3f0');tx(X+W/2,y+21,n>1?`Inverter ${g.a+1} đến ${g.b+1}`:`Inverter ${g.a+1}`,14,'middle',700);name.forEach((t,i)=>tx(X+W/2,y+39+i*15,t,12,'middle',400,C.mu));gnd(X+W/2,y+h);
   if(!m.length)tx(X-14,y+100,'Chưa nối tấm nào',13,'end',700,C.dc);
   m.forEach((z,i)=>{const Y=y+74+RH*i+34;ln(C.dc,[210,Y],[X,Y]);box(20,Y-28,190,56,C.dc);tx(32,Y-6,n>1?`${z.k} chuỗi mỗi bộ`:`Chuỗi ${span(z.ids)}`,14,'start',700);tx(32,Y+14,`${z.lo<z.n?z.ns.join(' + '):(z.k>1?z.k+' × ':'')+z.n} tấm, ${nf(z.n*r.cold)} V`,13);
-   tx(250,Y-8,`${R.dcA} mm²`,12,'middle',400,C.mu);cb(292,Y,`CB DC ${R.cbDC} A`,C.dc,108);if(z.k>1)tx(346,Y+29,`${z.k} cái, mỗi chuỗi 1`,12,'middle',400,C.mu);
+   tx(244,Y-8,`${2*z.k} × ${R.dcA} mm²`,12,'middle',400,C.mu);mark(281,Y,2*z.k,C.dc);cb(292,Y,`CB DC 2P ${R.cbDC} A`,C.dc,108);if(z.k>1)tx(346,Y+29,`${z.k} cái, mỗi chuỗi 1`,12,'middle',400,C.mu);
    dot(462,Y,C.dc);ln(C.dc,[462,Y],[462,Y+13]);box(416,Y+13,92,24,C.pe);tx(462,Y+29.5,`SPD ${nf(d.spd)} V`,12,'middle',700);gnd(524,Y+22);ln(C.pe,[508,Y+22],[524,Y+22]);tx(X+8,Y+4,z.no?'MPPT ?':`MPPT ${(z.u??i)+1}`,12,'start',700)});
   ports.forEach((t,j)=>{const Y=y+74+66*j+32,c=t=='PIN'?C.bt:C.ac;tx(X+W-8,Y+4,t,12,'end',700);
-   const bx=t=='PIN'?925:t=='LƯỚI'?960:1000;ln(c,[X+W,Y],[bx,Y]);dot(bx,Y,c);tx(X+W+8,Y-20,t=='PIN'?`${d.sets>1?d.sets+' × ':''}1 × ${d.bc} mm²`:wire,12,'start',400,C.mu);cb(X+W+38,Y,t=='PIN'?`CB pin ${d.bcb} A`:`CB AC ${R.cbAC} A`,c,112);(P[t]??=[]).push(Y)});
+   const bx=t=='PIN'?925:t=='LƯỚI'?960:1000;ln(c,[X+W,Y],[bx,Y]);dot(bx,Y,c);tx(X+W+8,Y-20,t=='PIN'?`${2*d.sets} × ${d.bc} mm²`:wire,12,'start',400,C.mu);mark(X+W+20,Y,t=='PIN'?2*d.sets:nW,c);cb(X+W+38,Y,t=='PIN'?`CB pin 2P ${d.bcb} A`:`CB AC ${PL} ${R.cbAC} A`,c,112);(P[t]??=[]).push(Y)});
   y+=h+44}
  const bus=(k,x,c,to)=>{const a=[...P[k]||[],to];ln(c,[x,Math.min(...a)],[x,Math.max(...a)])};
  // cột bên phải: từ lưới xuống tải
- const V=ph==3?'3 pha 380 V':'1 pha 220 V',ch=[...off?[]:[['Lưới điện',V],['Công tơ điện lực','Điện lực lắp']],...!R.batN&&!off&&!hyb?[['Công tơ bám tải kèm CT','Chống phát ngược']]:[],['Tủ điện AC, chống sét','SPD AC 275 V, Type 2'],...hyb?[['Cầu dao đảo chiều',`${up(CBS,R.cbAC*K)||1000} A`]]:[],['Chống dòng rò','Loại A, 30 mA'],['Tải trong nhà',`Lớn nhất ${nf(s.peak,1)} kW`]].filter(q=>s.sys!='grid'||q[0]!='Tải trong nhà').concat(s.sys=='grid'?[['Tải trong nhà','']]:[]),cx=1090,cw=200,yy=i=>84+i*92,iS=ch.findIndex(q=>/^Tủ/.test(q[0])),iA=ch.findIndex(q=>/đảo/.test(q[0]));
- ln(C.ac,[cx+cw/2,84],[cx+cw/2,yy(ch.length-1)+20]);ch.forEach(([a,b],i)=>{box(cx,yy(i),cw,54,C.ac,i==0&&!off?'#eaf1fb':'#fff');tx(cx+cw/2,yy(i)+(b?23:32),a,13.5,'middle',700);if(b)tx(cx+cw/2,yy(i)+42,b,12,'middle',400,C.mu)});{const Y=yy(iS)+27;ln(C.pe,[cx+cw,Y],[cx+cw+16,Y]);gnd(cx+cw+16,Y)}
- if(hyb){const Y=yy(iS)+27;bus('LƯỚI',960,C.ac,Y);ln(C.ac,[960,Y],[cx,Y]);dot(960,Y,C.ac)}
- {const k=off||hyb?'TẢI':'AC',Y=yy(hyb?iA:iS)+27;bus(k,1000,C.ac,Y);ln(C.ac,[1000,Y],[cx,Y]);dot(1000,Y,C.ac);if(K>1){tx(1047,Y-20,'CB tổng',12,'middle',400,C.mu);cb(1014,Y,d.sum+' A',C.ac,66)}}
+ const V=ph==3?'3 pha 380 V':'1 pha 220 V',ch=[...off?[]:[['Lưới điện',V],['Công tơ điện lực','Điện lực lắp']],...!R.batN&&!off&&!hyb?[['Công tơ bám tải kèm CT','Chống phát ngược']]:[],['Tủ điện AC, chống sét',`SPD ${ph==3?'3P+N':'1P+N'}, 275 V, Type 2`],...hyb?[['Cầu dao đảo chiều',`${PL} ${up(CBS,R.cbAC*K)||1000} A`]]:[],['Chống dòng rò',`${PL}, loại A, 30 mA`],['Tải trong nhà',`Lớn nhất ${nf(s.peak,1)} kW`]].filter(q=>s.sys!='grid'||q[0]!='Tải trong nhà').concat(s.sys=='grid'?[['Tải trong nhà','']]:[]),cx=1090,cw=200,yy=i=>84+i*92,iS=ch.findIndex(q=>/^Tủ/.test(q[0])),iA=ch.findIndex(q=>/đảo/.test(q[0]));
+ ln(C.ac,[cx+cw/2,84],[cx+cw/2,yy(ch.length-1)+20]);ch.forEach(([a,b],i)=>{box(cx,yy(i),cw,54,C.ac,i==0&&!off?'#eaf1fb':'#fff');tx(cx+cw/2,yy(i)+(b?23:32),a,13.5,'middle',700);if(b)tx(cx+cw/2,yy(i)+42,b,12,'middle',400,C.mu);if(i<ch.length-1){const Y=yy(i)+73,X=cx+cw/2,n=i<iS?nW-1:nW;ln(C.ac,[X-8,Y+5],[X+8,Y-5]);tx(X+14,Y+5,n+' dây',12.5,'start',700,C.ac)}});{const Y=yy(iS)+27;ln(C.pe,[cx+cw,Y],[cx+cw+16,Y]);gnd(cx+cw+16,Y)}
+ const sumCB=Y=>{tx(1084,Y-20,`CB tổng ${PL}`,12,'end',400,C.mu);cb(1014,Y,d.sum+' A',C.ac,66);tx(1084,Y+28,`${d.main.n>1?d.main.n+' × ':''}${ph==3?4:2} × ${nf(d.main.A,1)} mm²`,11.5,'end',400,C.mu)};
+ if(hyb){const Y=yy(iS)+27;bus('LƯỚI',960,C.ac,Y);ln(C.ac,[960,Y],[cx,Y]);dot(960,Y,C.ac);if(K>1)sumCB(Y)}
+ {const k=off||hyb?'TẢI':'AC',Y=yy(hyb?iA:iS)+27;bus(k,1000,C.ac,Y);ln(C.ac,[1000,Y],[cx,Y]);dot(1000,Y,C.ac);if(K>1)sumCB(Y)}
  let H=Math.max(y,yy(ch.length-1)+80);
  if(R.batN){const q=R.batM,Y=y+4,w=310,x0=690;bus('PIN',925,C.bt,Y);box(x0,Y,w,62,C.bt,'#eef7f0');tx(x0+w/2,Y+25,`Pin lưu trữ: ${R.batN} khối × ${nf(q.e,2)} kWh`,14,'middle',700);tx(x0+w/2,Y+46,wrap(`${batx(s)&&s.batName?s.batName+', ':''}${nf(q.v,1)} V${R.batN>1?', nối song song':''}`,44)[0],12.5,'middle',400,C.mu);H=Math.max(H,Y+92)}
+ H=busbar(H,R,s,{tx,box,ln,dot,gnd,C});
  box(20,H,1290,48,C.pe,'#f6f9ea');gnd(44,H+15);tx(66,H+20,'Tiếp địa nối chung:',13,'start',700);tx(196,H+20,`khung pin và rail (6 mm²), vỏ inverter và tủ điện (${nf(d.pe,1)} mm²), chống sét DC, chống sét AC.`,13);tx(66,H+38,'Dây 16 mm² xuống 3 cọc D16 × 2,4 m. Mọi chỗ có ký hiệu tiếp địa đều nối về đây.',13);
  H+=72;const bad=R.checks.filter(z=>z[0]=='bad').length;[[C.dc,'Dây DC tấm pin'],[C.ac,'Dây AC'],...R.batN?[[C.bt,'Dây pin lưu trữ']]:[],[C.pe,'Tiếp địa']].forEach(([c,t],i)=>{ln(c,[20+i*170,H],[50+i*170,H]);tx(58+i*170,H+4,t,12.5)});tx(1310,H+4,'Sơ đồ nguyên lý để dự trù. Thợ điện có chuyên môn kiểm tra trước khi đấu.',12.5,'end',400,C.mu);H+=22;
  let head=o;o='';tx(20,30,`Sơ đồ đấu nối${C0()}`,20,'start',700);tx(20,54,`${R.N} tấm ${nf(s.W)} W, ${nf(R.kwp,2)} kWp, ${r.L.length} chuỗi, ${K} inverter ${nf(sp.kw,1)} kW ${V}${R.batN?`, pin ${nf(R.batK,1)} kWh`:''}`,14,'start',400,C.mu);if(bad)tx(1310,30,`Còn ${bad} mục không đạt, chưa đấu theo sơ đồ này`,14,'end',700,C.dc);
@@ -840,10 +867,10 @@ function rows(){LIST=R.B.map(b=>({...b,q0:b.q,p0:b.p,q:O[b.id]?.q??b.q,p:O[b.id]
  if(fo&&/^[qpn]_/.test(fo)&&$(fo)){$(fo).focus();$(fo).select()}}
 let ANC=false;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fl,#menu'))ANC=!!e.target.closest('#photoBand')},true);
 const still=f=>(...a)=>{const v=$('frame'),y=ANC&&PH?v.getBoundingClientRect().top:null,r=f(...a);if(y!=null&&PH){const d=v.getBoundingClientRect().top-y;if(Math.abs(d)>.5)scrollBy(0,d)}return r};
-function render0(){measure();sync();if(S.strOn&&S.strM.length&&!S.roofs.some(q=>q.man.some(z=>z[3]))){S.strOn=false;S.strM=[]}for(const k of['rl','rw','top','tl','algn'])if(document.activeElement!==$(k))$(k).value=S[k];shown();R=calc(S);for(const i of SEL)if(!R.cells.some(z=>z.id==i))SEL.delete(i);rows();
+function render0(){measure();sync();if(S.strOn&&S.strM.length&&!S.roofs.some(q=>q.man.some(z=>z[3]))){S.strOn=false;S.strM=[]}for(const k of['rl','rw','top','tl','algn'])if(document.activeElement!==$(k))$(k).value=S[k];shown();R=calc(S);$('l_dSum').hidden=!(R.K>1);for(const i of SEL)if(!R.cells.some(z=>z.id==i))SEL.delete(i);rows();
  $('figs').innerHTML=[[`${nf(R.kwp,2)} kWp`,`${R.N} tấm ${nf(S.W)} W`],[`${R.K>1?R.K+' × ':''}${nf(R.sp.kw,1)} kW`,`inverter ${S.phase} pha`],R.batN?[`${nf(R.batK,1)} kWh`,`pin lưu trữ, ${R.batN} khối`]:[`${nf(R.gen)} kWh`,'điện mỗi tháng']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('planNote').textContent=R.cells.length?`${R.wnone?'Chưa chọn chuỗi nào':strTxt()}. ${onPic()&&!S.strOn?'Bấm Xem sơ đồ để thấy số chuỗi trên từng tấm.':'Số trên tấm là chuỗi.thứ tự.'} Tổng tải tấm pin ${nf(R.load)} kg.${R.per.length>1?` Đang xem mái ${R.act+1}: ${R.cells.length} tấm.`:''}${R.man?' Bố trí đang tự chỉnh nên số tấm không đổi theo tiền điện; bấm Tự xếp lại để tính tự động.':''}`:R.cap>=R.N&&R.per.length>1?`Mái ${R.act+1} chưa cần đặt tấm nào.`:'Mái không đặt vừa tấm pin.';
- const T={ok:'Đạt',warn:'Cần xem',bad:'Không đạt'};{const c=k=>R.checks.filter(z=>z[0]==k).length,a=c('bad'),b=c('warn');$('ckSum').textContent=[a?`${a} mục không đạt`:'',b?`${b} mục cần xem`:''].filter(Boolean).join(', ')||'Mọi mục đều đạt';$('ckSum').className=a?'bad':b?'warn':'ok'}$('strT').innerHTML=strTab();$('dia').innerHTML=diagram();{const f=frameDraw(1);$('frBand').hidden=!f;$('fr').innerHTML=f;if(f){frIn();frSt()}sync3()}if(S.invQ!=null)$('invQ').placeholder=`Tự tính: ${R.K}`,$('strN').placeholder=`Tự chia: ${R.str.L.length}`;
+ const T={ok:'Đạt',warn:'Cần xem',bad:'Không đạt'};{const c=k=>R.checks.filter(z=>z[0]==k).length,a=c('bad'),b=c('warn');$('ckSum').textContent=[a?`${a} mục không đạt`:'',b?`${b} mục cần xem`:''].filter(Boolean).join(', ')||'Mọi mục đều đạt';$('ckSum').className=a?'bad':b?'warn':'ok'}$('strT').innerHTML=strTab();$('dia').innerHTML=diagram();$('diaT').innerHTML=wireTab();{const f=frameDraw(1);$('frBand').hidden=!f;$('fr').innerHTML=f;if(f){frIn();frSt()}sync3()}if(S.invQ!=null)$('invQ').placeholder=`Tự tính: ${R.K}`,$('strN').placeholder=`Tự chia: ${R.str.L.length}`;
  $('checks').innerHTML=R.checks.map(([t,m])=>t=='h'?`<li class="hd">${m}</li>`:`<li><b class="${t}">${T[t]}</b><span>${esc(m)}</span></li>`).join('');
  const mx=Math.max(R.kwh,R.gen,1),bar=(c,l,v)=>`<div class="bar ${c}"><div><span>${l}</span><b>${nf(v)} kWh</b></div><i style="width:${Math.min(100,v/mx*100)}%"></i></div>`;
  $('flow').innerHTML=bar('','Tấm pin làm ra',R.gen)+bar('','Dùng ngay ban ngày',R.direct)+(S.sys!='grid'?bar('','Dùng qua pin lưu trữ',R.viaBat):'')+bar('s','Dư ra',R.surplus)+bar('g',S.sys=='off'?'Còn thiếu':'Vẫn mua từ lưới',R.buy);
