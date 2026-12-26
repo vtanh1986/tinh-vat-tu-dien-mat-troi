@@ -339,7 +339,7 @@ const ONE=['rid','rl','rw','dir','shade','obs','quad','man','fix','pit','ph','ro
 const roofsOf=s=>s.roofs.length?s.roofs.map((q,i)=>i==s.act?pick1(s):q):[pick1(s)];
 // hình mặt mái theo mét: nóc trái, nóc phải, mép dưới phải, mép dưới trái. rl là cạnh ngang dài nhất.
 const isR=s=>!s.shape||s.shape=='rect',poly=s=>{if(s.P)return s.P;const L=s.rl,D=s.rw;if(isR(s))return[[0,0],[L,0],[L,D],[0,D]];const t=s.shape=='tri'?0:Math.min(L,Math.max(.1,s.top)),o=s.algn=='l'?0:s.algn=='r'?L-t:s.algn=='x'?Math.min(L-t,Math.max(0,s.tl)):(L-t)/2;
- return s.shape=='trapi'?[[0,0],[L,0],[o+t,D],[o,D]]:[[o,0],[o+t,0],[L,D],[0,D]]};
+ if(s.shape=='para')return s.algn=='r'?[[L-t,0],[L,0],[t,D],[0,D]]:[[0,0],[t,0],[L,D],[L-t,D]];return s.shape=='trapi'?[[0,0],[L,0],[o+t,D],[o,D]]:[[o,0],[o+t,0],[L,D],[0,D]]};
 const parea=s=>Math.abs(poly(s).reduce((a,p,i,P)=>{const q=P[(i+1)%4];return a+p[0]*q[1]-q[0]*p[1]},0))/2;
 // các mép mái dưới dạng a·x + b·y ≤ d, đã chừa m mét
 const edges=(s,m)=>poly(s).map((p,i,P)=>{const q=P[(i+1)%4],x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y);return l<1e-9?null:[y/l,-x/l,(y*p[0]-x*p[1])/l-m]}).filter(Boolean);
@@ -368,8 +368,8 @@ g_main:[['basis','Tính theo',{bill:'Tiền điện hằng tháng',kwh:'Số đi
 g_one:[['roofType','Loại mái',{ton:'Mái tôn',klip:'Tôn kliplock, seamlock',ngoi:'Mái ngói',bt:'Bê tông phẳng, khung tam giác nhôm',gian:'Giàn thép nâng cao trên sân thượng',thap:'Khung thép thấp trên mái bằng',xe:'Nhà xe, giàn thép dựng trên đất'}],
  ['mount','Kiểu ray đỡ tấm',{rail:'Thanh rail nhôm dài',mini:'Mini rail, bắn thẳng lên tôn'},s=>s.roofType=='ton'],
  ['tilt','Độ nghiêng khung','°',flatOf,0,35],['lowE','Cạnh thoát nước (cạnh thấp)',{d:'Phía dưới hình mái',u:'Phía trên hình mái',l:'Bên trái hình mái',r:'Bên phải hình mái'},isF],['stH','Chiều cao cột thấp nhất','m',s=>isF(s)&&s.roofType!='thap',.3,8,.1],['stL','Chiều cao chân trước','m',s=>s.roofType=='thap',.1,3,.05],['stX','Khoảng cách kèo tối đa','m',isF,.8,6,.1],['stY','Khoảng cách cột trên một kèo','m',isF,.8,8,.1],
- ['shape','Hình mặt mái',{rect:'Chữ nhật',trap:'Hình thang, nóc ngắn',trapi:'Hình thang, mép dưới ngắn',tri:'Tam giác'}],
- ['rl','Chiều ngang mái','m',0,1,500],['rw','Chiều dốc mái','m',0,1,500],['top','Cạnh ngang ngắn','m',s=>s.shape=='trap'||s.shape=='trapi',.1,500],['algn','Cạnh ngắn nằm ở',{c:'Chính giữa',l:'Thẳng mép trái',r:'Thẳng mép phải',x:'Nhập số đo'},s=>!isR(s)],['tl','Cạnh ngắn lệch từ mép trái','m',s=>!isR(s)&&s.algn=='x',0,500],
+ ['shape','Hình mặt mái',{rect:'Chữ nhật',trap:'Hình thang, nóc ngắn',trapi:'Hình thang, mép dưới ngắn',para:'Hình bình hành',tri:'Tam giác'}],
+ ['rl','Chiều ngang mái','m',0,1,500],['rw','Chiều dốc mái','m',0,1,500],['top','Cạnh ngang ngắn','m',s=>!isR(s)&&s.shape!='tri',.1,500],['algn','Cạnh ngắn nằm ở',{c:'Chính giữa',l:'Thẳng mép trái',r:'Thẳng mép phải',x:'Nhập số đo'},s=>!isR(s)],['tl','Cạnh ngắn lệch từ mép trái','m',s=>!isR(s)&&s.algn=='x',0,500],
  ['sup','Xà gồ, cầu phong đỡ mái',{'':'Chưa biết, chia đều chân',h:'Xà gồ chạy ngang mái',v:'Cầu phong chạy dọc dốc'},supOk],['supG','Khoảng cách giữa các thanh','m',s=>supOk(s)&&!!s.sup,.2,5,.01],['sup0','Thanh đầu tiên cách nóc','m',s=>supOk(s)&&!!s.sup,0,5,.01],
  ['dir','Hướng mái',{'1':'Nam','.98':'Đông Nam, Tây Nam','.94':'Đông, Tây','.9':'Đông Bắc, Tây Bắc','.87':'Bắc'}],['shade','Hao hụt do bóng che','%',0,0,90],['pit','Độ dốc mái','°',s=>!!s.pm[s.ph]?.top&&!isF(s),0,60]],
 g_roof:[['face','Chiều đặt tấm khi tự xếp',{auto:'Tự chọn',p:'Dọc theo dốc mái',l:'Ngang'},s=>roofsOf(s).some(q=>!gapRow(q))],['margin','Chừa mép mái','m',0,0,5,.1],['clr','Chừa quanh vật cản','m',s=>s.obs.length>0,0,3,.1],
@@ -395,7 +395,7 @@ for(const i of ZERO)$(i).placeholder=i=='stF'?'Tự tính':'Chưa biết';
 const fill=()=>{for(const id in DEFN)$(id).value=val(id);libSel()};
 const shown=()=>{for(const id in DEFN){const c=DEFN[id][3];$('l_'+id).hidden=typeof c=='function'&&!c(S)}
  $('g_one').hidden=NS;$('oneNote').textContent=NS?'Chưa chọn mái nào. Bấm vào một mái để sửa loại mái, kích thước và hướng.':S.roofs.length>1?'Loại mái, kích thước, hướng và bóng che là của mái đang chọn. Mái nhiều nắng hơn được xếp trước.':'Nhà có nhiều mặt mái thì bấm Thêm mái.';
- $('stBox').hidden=!anyF(S);$('l_rw').firstChild.data=isF(S)?'Chiều sâu khu đặt khung':'Chiều dốc mái';$('l_rl').firstChild.data=isR(S)?isF(S)?'Chiều ngang khu đặt khung':'Chiều ngang mái':'Cạnh ngang dài nhất';$('l_algn').firstChild.data=S.shape=='tri'?'Đỉnh nằm ở':'Cạnh ngắn nằm ở';$('l_tl').firstChild.data=S.shape=='tri'?'Đỉnh cách mép trái':'Cạnh ngắn lệch từ mép trái';$('l_sup0').firstChild.data=S.sup=='v'?'Thanh đầu tiên cách mép trái':'Thanh đầu tiên cách nóc';
+ $('stBox').hidden=!anyF(S);$('l_rw').firstChild.data=isF(S)?'Chiều sâu khu đặt khung':'Chiều dốc mái';$('l_rl').firstChild.data=isR(S)?isF(S)?'Chiều ngang khu đặt khung':'Chiều ngang mái':S.shape=='para'?'Bề ngang phủ bì':'Cạnh ngang dài nhất';$('l_top').firstChild.data=$('l_ptop').firstChild.data=S.shape=='para'?'Cạnh nóc, bằng mép dưới':'Cạnh ngang ngắn';for(const o of $('algn').options)o.hidden=S.shape=='para'&&'cx'.includes(o.value);$('l_algn').firstChild.data=S.shape=='tri'?'Đỉnh nằm ở':S.shape=='para'?'Nóc nằm ở':'Cạnh ngắn nằm ở';$('l_tl').firstChild.data=S.shape=='tri'?'Đỉnh cách mép trái':'Cạnh ngắn lệch từ mép trái';$('l_sup0').firstChild.data=S.sup=='v'?'Thanh đầu tiên cách mép trái':'Thanh đầu tiên cách nóc';
  $('l_bill').firstChild.data=S.basis=='bill'?'Tiền điện mỗi tháng':'Tiền điện hiện tại'};
 
 // ---------- tính toán
@@ -878,20 +878,23 @@ const RM=q=>{const Q=q.quad;if(isR(q))return homo(Q);const P=poly(q).map(([x,y])
  const[a,,b,c]=Q,t=P[0][0],dx=b[0]-c[0],dy=b[1]-c[1],kx=a[0]-c[0]-t*dx,ky=a[1]-c[1]-t*dy;return[dx,-kx,c[0]+kx,dy,-ky,c[1]+ky,0,0,1]};
 const inQ=([x,y],Q)=>{let k=false;for(let i=0,j=3;i<4;j=i++){const[a,b]=Q[i],[c,d]=Q[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k}return k};
 // đổi hình mái: tam giác gộp hai góc nóc thành một, đổi ngược lại thì tách ra
-function reshape(old){if(S.shape=='trap'||S.shape=='trapi'){if(!(S.top<S.rl))S.top=Math.round(S.rl*50)/100}const Q=pts4(S.quad);if(!Q)return;const[a,b,c,d]=Q;
- if(S.shape=='tri'){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];S.quad=[m,[...m],c,d]}else if(old=='tri'){const x=(c[0]-d[0])/4,y=(c[1]-d[1])/4;S.quad=[[lim(a[0]-x,0,1),lim(a[1]-y,0,1)],[lim(a[0]+x,0,1),lim(a[1]+y,0,1)],c,d]}}
+function reshape(old){if(S.shape=='para'&&S.algn!='r')S.algn='l';else if(old=='para')S.algn='c';if(!isR(S)&&S.shape!='tri'){if(!(S.top<S.rl))S.top=Math.round(S.rl*50)/100}const Q=pts4(S.quad);if(!Q)return;const[a,b,c,d]=Q;
+ if(S.shape=='para'&&old!='para'){const g=(c[0]-d[0])*.15,k=S.algn=='r'?-1:1,f=(p,v)=>[lim(p[0]+v*k,0,1),p[1]],Z=old=='tri'?[[a[0]-g*2,a[1]],[a[0]+g*2,a[1]]]:[a,b];S.quad=[f(Z[0],-g),f(Z[1],-g),f(c,g),f(d,g)]}else if(S.shape=='tri'){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];S.quad=[m,[...m],c,d]}else if(old=='tri'){const x=(c[0]-d[0])/4,y=(c[1]-d[1])/4;S.quad=[[lim(a[0]-x,0,1),lim(a[1]-y,0,1)],[lim(a[0]+x,0,1),lim(a[1]+y,0,1)],c,d]}}
 function aspect(q,W,H){const m=homo(q),u=[(m[0]-.5*m[6])*W,(m[3]-.5*m[6])*H,m[6]],v=[(m[1]-.5*m[7])*W,(m[4]-.5*m[7])*H,m[7]],d=u[2]*v[2];if(Math.abs(d)<1e-3)return null;
  const f2=-(u[0]*v[0]+u[1]*v[1])/d,M=Math.max(W,H);if(!(f2>(.45*M)**2&&f2<(4*M)**2))return null;const L=z=>Math.sqrt((z[0]**2+z[1]**2)/f2+z[2]**2),k=L(v)/L(u);return k>.05&&k<20?k:null}
 const pitOf=q=>isF(q)?0:q.pit;
+// hình bình hành: nóc lệch bao nhiêu điểm ảnh so với mép dưới, và khoảng cách hai cạnh đó
+const lean=(q,W,H)=>{const[a,b,c,d]=q.quad.map(p=>[p[0]*W,p[1]*H]),x=b[0]+c[0]-a[0]-d[0],y=b[1]+c[1]-a[1]-d[1],l=Math.hypot(x,y)||1,u=(a[0]+b[0]-c[0]-d[0])/2,v=(a[1]+b[1]-c[1]-d[1])/2;return[(u*x+v*y)/l,Math.abs(u*y-v*x)/l]};
 function sizeOf(q,ph,mt){const{w:W,h:H}=ph,px=(a,b)=>Math.hypot((a[0]-b[0])*W,(a[1]-b[1])*H),Q=q.quad;if(!okQ(q))return null;
  const z=mt.rul[0];if(!z)return null;const s=z.m/px(z.a,z.b),L=(px(Q[0],Q[1])+px(Q[3],Q[2]))/2*s,D=(px(Q[1],Q[2])+px(Q[0],Q[3]))/2*s;if(!isFinite(s))return null;
+ if(q.shape=='para'){const g=lean(q,W,H),t=(px(Q[0],Q[1])+px(Q[3],Q[2]))/2;return[(t+Math.abs(g[0]))*s,g[1]*s/(mt.top?Math.cos(pitOf(q)*Math.PI/180):1),mt.top?2:0,Math.max(.1,t*s),0,g[0]>0?'r':'l']}
  if(!isR(q)){const T=q.shape=='trapi',X=Q.map(p=>[p[0]*W,p[1]*H]),[a,b,c,d]=T?X:[X[3],X[2],X[1],X[0]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),e=[(b[0]-a[0])/l,(b[1]-a[1])/l],[sl,sr]=T?[X[3],X[2]]:[X[0],X[1]],f=p=>(p[0]-a[0])*e[0]+(p[1]-a[1])*e[1],h=Math.abs(e[0]*((sl[1]+sr[1])/2-a[1])-e[1]*((sl[0]+sr[0])/2-a[0]));
   return isFinite(l)&&l>0?[l*s,h*s/(mt.top?Math.cos(pitOf(q)*Math.PI/180):1),mt.top?2:0,Math.max(.1,(f(sr)-f(sl))*s),Math.max(0,f(sl)*s)]:null}
  if(mt.top)return[L,D/Math.cos(pitOf(q)*Math.PI/180),2];
  const k0=aspect(Q,W,H),k=k0||D/L,I=inv(homo(Q)),a=at(I,...z.a),b=at(I,...z.b),on=[...a,...b].every(v=>v>-.1&&v<1.1),x=on?z.m/Math.hypot(a[0]-b[0],(a[1]-b[1])*k):L;
  return isFinite(x)?[x,x*k,k0?1:0]:null}
 let how=null;
-function measure(){how=null;const list=roofsOf(S);list.forEach((q,i)=>{const ph=PHS[q.ph];if(!ph||q.fix)return;const z=sizeOf(q,ph,meta(q.ph));if(!z)return;const v=z.slice(0,2).map(x=>Math.round(lim(x,.5,500)*100)/100),x=z.length>3?{top:Math.round(z[3]*100)/100,tl:Math.round(z[4]*100)/100,algn:'x'}:{};
+function measure(){how=null;const list=roofsOf(S);list.forEach((q,i)=>{const ph=PHS[q.ph];if(!ph||q.fix)return;const z=sizeOf(q,ph,meta(q.ph));if(!z){if(q.shape=='para'&&okQ(q)){const g=lean(q,ph.w,ph.h)[0]>0?'r':'l';if(i==(S.roofs.length?S.act:0))S.algn=g;else S.roofs=S.roofs.map((y,j)=>j==i?{...y,algn:g}:y)}return}const v=z.slice(0,2).map(x=>Math.round(lim(x,.5,500)*100)/100),x=z.length>3?{top:Math.round(z[3]*100)/100,tl:Math.round(z[4]*100)/100,algn:z[5]||'x'}:{};
   if(i==(S.roofs.length?S.act:0)){[S.rl,S.rw]=v;Object.assign(S,x);how=z}else S.roofs=S.roofs.map((y,j)=>j==i?{...y,rl:v[0],rw:v[1],...x}:y)})}
 const homo=q=>{const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D;return[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1]};
 const inv=([a,b,c,d,e,f,g,h,i])=>[e*i-f*h,c*h-b*i,b*f-c*e,f*g-d*i,a*i-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d];
@@ -922,6 +925,8 @@ let ZM=1,SBODY=()=>'';function shot(){const on=!!PH;if(on&&$('shot').dataset.k!=
  const Q=S.quad.map(([x,y])=>[x*W,y*H]);if(!NS)o+=`<polygon points="${pt(Q)}" fill="none" stroke="${ok?'#ffd23f':'#ff5a4f'}" stroke-width="${2.5*u}" pointer-events="none"/>`;
  if(!NS)Q.forEach(([x,y],i)=>o+=S.shape=='tri'&&i==1?'':`<g class="h" tabindex="0" data-c="${i}" aria-label="${S.shape=='tri'&&!i?'Đỉnh mái':CN[i]}, dùng phím mũi tên để dời"><circle cx="${x}" cy="${y}" r="${18*u}" fill="transparent"/><circle class="k" cx="${x}" cy="${y}" r="${4.5*u}" fill="#ffd23f" stroke="#fff" stroke-width="${1.5*u}"/></g>`);
  if(DR?.s)o+=`<circle cx="${DR.s[0]*W}" cy="${DR.s[1]*H}" r="${10*u}" fill="none" stroke="#e4002b" stroke-width="${3*u}" pointer-events="none"/>`;
+ // hai cặp cạnh song song nên phải ghi rõ cạnh nào là nóc
+ if(ok&&S.shape=='para'&&!NS&&!PK&&!flatOf(S)){const x=(Q[0][0]+Q[1][0])/2,y=(Q[0][1]+Q[1][1])/2,ax=(Q[2][0]+Q[3][0])/2-x,ay=(Q[2][1]+Q[3][1])/2-y,l=Math.hypot(ax,ay)||1;o+=`<text data-noc x="${(x+ax/l*18*u).toFixed(1)}" y="${(y+ay/l*18*u+5*u).toFixed(1)}" font-size="${14*u}" font-weight="700" text-anchor="middle" fill="#fff" stroke="#1b1614" stroke-width="${4*u}" paint-order="stroke" pointer-events="none">Nóc</text>`}
  // độ dài từng cạnh, chỉ hiện khi ảnh đã có tỷ lệ
  if(ok&&mt.rul.length&&!PK&&!NS){const z=mt.rul[0],sc=z.m/Math.hypot((z.a[0]-z.b[0])*W,(z.a[1]-z.b[1])*H),cx=Q.reduce((a,p)=>a+p[0]/4,0),cy=Q.reduce((a,p)=>a+p[1]/4,0);
   const PL=poly(S);Q.forEach((a,i)=>{const b=Q[(i+1)%4];if(S.shape=='tri'&&!i)return;const l=!isR(S)?Math.hypot(PL[i][0]-PL[(i+1)%4][0],PL[i][1]-PL[(i+1)%4][1]):mt.top&&!S.fix?Math.hypot(a[0]-b[0],a[1]-b[1])*sc/(i%2?Math.cos(pitOf(S)*Math.PI/180):1):i%2?S.rw:S.rl,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=b[1]-a[1],ny=a[0]-b[0];const n=Math.hypot(nx,ny)||1;nx/=n;ny/=n;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
@@ -933,7 +938,7 @@ let ZM=1,SBODY=()=>'';function shot(){const on=!!PH;if(on&&$('shot').dataset.k!=
  if(!v.firstChild||v.dataset.k!=PH.k){v.innerHTML=`<image href="${PH.src}" width="${W}" height="${H}"/><g></g>`;v.dataset.k=PH.k}
  const f=v.contains(document.activeElement)?{...document.activeElement.dataset}:null;v.lastChild.innerHTML=o;
  if(f){const k=Object.keys(f)[0];if(k)v.querySelector(`[data-${k}="${f[k]}"]`)?.focus({preventScroll:true})}
- mirror();$('oneBox').hidden=$('bObs').hidden=NS;$('bRot').hidden=NS||!isR(S);$('l_ptop').hidden=S.shape!='trap'&&S.shape!='trapi';$('photoMsg').textContent=busy?note:NS?`Chưa chọn mái nào. Bấm vào một mái trên ảnh để sửa. ${note}`:!ok?'4 góc đang bắt chéo nhau. Kéo lại để thành một hình tứ giác.':R.man?`Mái ${S.act+1} đang dùng ${R.cells.length} tấm theo bố trí tự chỉnh. ${note}`:`Mái ${S.act+1} đã xếp ${R.cells.length} tấm, đặt được tối đa ${R.per[S.act].cap}. ${note}`;
+ mirror();$('oneBox').hidden=$('bObs').hidden=NS;$('bRot').hidden=NS||!isR(S)&&S.shape!='para';$('l_ptop').hidden=isR(S)||S.shape=='tri';$('photoMsg').textContent=busy?note:NS?`Chưa chọn mái nào. Bấm vào một mái trên ảnh để sửa. ${note}`:!ok?'4 góc đang bắt chéo nhau. Kéo lại để thành một hình tứ giác.':R.man?`Mái ${S.act+1} đang dùng ${R.cells.length} tấm theo bố trí tự chỉnh. ${note}`:`Mái ${S.act+1} đã xếp ${R.cells.length} tấm, đặt được tối đa ${R.per[S.act].cap}. ${note}`;
  $('bAI').hidden=!AI&&!busy;$('bAI').textContent=busy?'Dừng nhận diện':'Tự nhận diện lại';
  $('pview').value=mt.top?'1':'0';const mine=mt.rul.map((z,i)=>[z,i]),rk=S.ph+mine.map(([z,i])=>i+z.r).join();
  if($('rul').dataset.k!=rk){$('rul').dataset.k=rk;$('rul').innerHTML=mine.map(([,i])=>`<li><span>Khoảng cách 2 điểm</span><div class="box"><input id="rm_${i}" data-m="${i}" type="number" inputmode="decimal" min="0.1" max="500" step="any" aria-label="Khoảng cách thật giữa 2 điểm, mét"><span>m</span></div><button type="button" class="x" data-rx="${i}">Xóa</button></li>`).join('')}
@@ -1228,11 +1233,11 @@ const rot=(x,y,a)=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);re
 // mép phía s (-1: mép trên hình mái, 1: mép dưới) có phải nóc không
 const topAt=(f,s)=>s>0==!!f;
 // đặt mái b giáp mái a ở phía s của a; hai mép chạm nhau cùng là nóc hoặc cùng là mép thấp
-function joinQ(qa,pa,qb,s,dx,turn){for(const e of[(qa.rl-qb.rl)/2,(qb.rl-qa.rl)/2].sort((a,b)=>Math.abs(a-dx)-Math.abs(b-dx)).slice(0,1))if(Math.abs(e-dx)<Math.max(.8,.12*Math.min(qa.rl,qb.rl)))dx=e;const H=topAt(pa[3],s),sb=turn?s:-s,f=isR(qb)?+(sb>0==H):0,[x,y]=rot(dx,s*(depQ(qa)+depQ(qb))/2,pa[2]),h=pa[4]+(H?riseQ(qa)-(topAt(f,sb)?riseQ(qb):0):0);return[pa[0]+x,pa[1]+y,(pa[2]+(turn?180:0)+360)%360,f,qb.hE==DEF.hE&&h>=.3?h:qb.hE]}
+function joinQ(qa,pa,qb,s,dx,turn){const A=edgeQ(qa,s),B=edgeQ(qb,turn?s:-s).map(v=>turn?-v:v).sort((m,n)=>m-n),l=Math.min(A[1]-A[0],B[1]-B[0]);if(dx==null)dx=(A[0]+A[1]-B[0]-B[1])/2;const e=[A[0]-B[0],A[1]-B[1]].sort((a,b)=>Math.abs(a-dx)-Math.abs(b-dx))[0];if(Math.abs(e-dx)<Math.max(.8,.12*l))dx=e;const H=topAt(pa[3],s),sb=turn?s:-s,f=isR(qb)?+(sb>0==H):0,[x,y]=rot(dx,s*(depQ(qa)+depQ(qb))/2,pa[2]),h=pa[4]+(H?riseQ(qa)-(topAt(f,sb)?riseQ(qb):0):0);return[pa[0]+x,pa[1]+y,(pa[2]+(turn?180:0)+360)%360,f,qb.hE==DEF.hE&&h>=.3?h:qb.hE]}
 // đoạn mép phía s, tính từ giữa bề ngang mái; mái thang, tam giác chỉ ghép được ở nóc
 const edgeQ=(q,s)=>{const P=poly(q),y=s<0?Math.min(...P.map(p=>p[1])):Math.max(...P.map(p=>p[1])),X=P.filter(p=>Math.abs(p[1]-y)<.01).map(p=>p[0]-q.rl/2);return[Math.min(...X),Math.max(...X)]};
 function photoPos(ids,Q,ph){const im=PHS[ph],mt=meta(ph),px=ids.map(i=>Q[i].quad.map(([x,y])=>[x*im.w,y*im.h])),z=mt.rul[0],ar=p=>Math.abs(p.reduce((a,v,k)=>{const n=p[(k+1)%p.length];return a+v[0]*n[1]-n[0]*v[1]},0)/2),r=ids.map((i,k)=>Math.sqrt(ar(poly(Q[i]))*Math.cos(pitR(Q[i]))/Math.max(1,ar(px[k])))).sort((a,b)=>a-b),sc=mt.top&&z?z.m/Math.hypot((z.a[0]-z.b[0])*im.w,(z.a[1]-z.b[1])*im.h):r[r.length>>1];
- const P={},G={};ids.forEach((i,k)=>{const[a,b,c,d]=px[k],v=isR(Q[i])?[b[0]+c[0]-a[0]-d[0],b[1]+c[1]-a[1]-d[1]]:[c[0]-d[0],c[1]-d[1]];let t=Math.atan2(v[1],v[0])*180/Math.PI;if(!mt.top)t=Math.round(t/90)*90;const q=Q[i],V=q.shape=='tri'?[a,c,d]:px[k],U=poly(q).filter((p,n,A)=>q.shape!='tri'||n),m=(A,n)=>A.reduce((s,p)=>s+p[n]/A.length,0),[ox,oy]=rot(m(U,0)-q.rl/2,(m(U,1)-q.rw/2)*Math.cos(pitR(q)),t);P[i]=[m(V,0)*sc-ox,m(V,1)*sc-oy,(t+360)%360,0,q.hE]});
+ const P={},G={};ids.forEach((i,k)=>{const[a,b,c,d]=px[k],v=isR(Q[i])||Q[i].shape=='para'?[b[0]+c[0]-a[0]-d[0],b[1]+c[1]-a[1]-d[1]]:[c[0]-d[0],c[1]-d[1]];let t=Math.atan2(v[1],v[0])*180/Math.PI;if(!mt.top)t=Math.round(t/90)*90;const q=Q[i],V=q.shape=='tri'?[a,c,d]:px[k],U=poly(q).filter((p,n,A)=>q.shape!='tri'||n),m=(A,n)=>A.reduce((s,p)=>s+p[n]/A.length,0),[ox,oy]=rot(m(U,0)-q.rl/2,(m(U,1)-q.rw/2)*Math.cos(pitR(q)),t);P[i]=[m(V,0)*sc-ox,m(V,1)*sc-oy,(t+360)%360,0,q.hE]});
  // cặp mái dốc song song, mép kề nhau
  const E=[];for(const i of ids)for(const j of ids){if(j==i||!slope(Q[i])||!slope(Q[j]))continue;const a=P[i],b=P[j],w=((b[2]-a[2])%360+360)%360,turn=w>90&&w<270;if(Math.abs(turn?w-180:w>180?w-360:w)>25)continue;const[dx,dy]=rot(b[0]-a[0],b[1]-a[1],-a[2]),Di=depQ(Q[i]),Dj=depQ(Q[j]),g=Math.abs(dy)-(Di+Dj)/2,s=dy<0?-1:1,sj=turn?s:-s,A=edgeQ(Q[i],s),B=edgeQ(Q[j],sj).map(v=>turn?dx-v:dx+v).sort((m,n)=>m-n),o=Math.min(A[1],B[1])-Math.max(A[0],B[0]),l=Math.min(A[1]-A[0],B[1]-B[0]);if(l<.2||!isR(Q[i])&&s>0||!isR(Q[j])&&sj>0)continue;if(g<Math.max(1.2,(Di+Dj)*.35)&&g>-.5*Math.min(Di,Dj)&&o>.5*l)E.push({i,j,s:dy<0?-1:1,dx,turn,g:Math.abs(g)})}
  E.sort((a,b)=>a.g-b.g);const done=new Set(),out=[];
@@ -1240,7 +1245,7 @@ function photoPos(ids,Q,ph){const im=PHS[ph],mt=meta(ph),px=ids.map(i=>Q[i].quad
  return{P,sets:mt.top?[ids]:out}}
 function autoPos(Q){const B=[],P=[],seen=new Set();Q.forEach((q,i)=>{if(seen.has(i))return;const im=q.ph&&PHS[q.ph],ids=im?Q.map((_,j)=>j).filter(j=>Q[j].ph==q.ph&&okQ(Q[j])):[];if(!ids.includes(i)){seen.add(i);P[i]=[0,0,0,0,q.hE];B.push([i]);return}const r=photoPos(ids,Q,q.ph);ids.forEach(j=>{seen.add(j);P[j]=r.P[j]});B.push(...r.sets)});
  // mỗi mặt mái một ảnh, hoặc chưa có ảnh: hai mặt cùng loại, dài gần bằng nhau coi là hai mặt của một mái đôi
- for(let k=0;k+1<B.length;k++){const[a]=B[k],[b]=B[k+1],A=Q[a],C=Q[b];if(B[k].length>1||B[k+1].length>1||!slope(A)||!slope(C)||A.roofType!=C.roofType||A.ph&&A.ph==C.ph||Math.abs(A.rl-C.rl)>.2*Math.max(A.rl,C.rl))continue;P[a]=[0,0,0,0,A.hE];P[b]=joinQ(A,P[a],C,-1,0,true);B.splice(k,2,[a,b])}
+ for(let k=0;k+1<B.length;k++){const[a]=B[k],[b]=B[k+1],A=Q[a],C=Q[b];if(B[k].length>1||B[k+1].length>1||!slope(A)||!slope(C)||A.roofType!=C.roofType||A.ph&&A.ph==C.ph||Math.abs(A.rl-C.rl)>.2*Math.max(A.rl,C.rl))continue;P[a]=[0,0,0,0,A.hE];P[b]=joinQ(A,P[a],C,-1,null,true);B.splice(k,2,[a,b])}
  let x=0;for(const g of B){const X=g.map(i=>spanQ(Q[i],P[i][2])),x0=Math.min(...g.map((i,k)=>P[i][0]-X[k][0]/2)),x1=Math.max(...g.map((i,k)=>P[i][0]+X[k][0]/2)),y0=Math.min(...g.map((i,k)=>P[i][1]-X[k][1]/2)),y1=Math.max(...g.map((i,k)=>P[i][1]+X[k][1]/2));for(const i of g){P[i][0]+=x-x0;P[i][1]-=(y0+y1)/2}x+=x1-x0+1}
  return P}
 function places(){const Q=roofsOf(S).map((_,i)=>roofQ(i)),out=Q.map(q=>q.pos?.length==4?[...q.pos,q.hE]:null);if(out.every(Boolean))return out;const A=autoPos(Q);if(!out.some(Boolean))return A;
@@ -1266,7 +1271,7 @@ onIn('siIn',t=>{const{k,i}=t.dataset,v=mNum(t.value),M=$('siMsg'),L=SLM[k];M.tex
  if(k=='rz')posSet(+i,[...places()[i].slice(0,2),(v%360+360)%360]);else if(k=='stZ')S.stZ=v;else rset(+i,{[k]:v});V3.sel=+i;fill();render()});
 $('siIn').addEventListener('click',e=>{const i=e.target.dataset.r9;if(i==null)return;$('siMsg').textContent='';const p=places()[i];V3.sel=+i;posSet(+i,[p[0],p[1],(p[2]+90)%360]);render()});
 $('siIn').addEventListener('click',e=>{const i=e.target.dataset.fl;if(i==null)return;$('siMsg').textContent='';const p=places()[i];V3.sel=+i;posSet(+i,[p[0],p[1],p[2],1-p[3]]);render()});
-$('siIn').addEventListener('change',e=>{const i=e.target.dataset.jn,j=e.target.value;if(i==null)return;e.stopPropagation();if(j==='')return;$('siMsg').textContent='';const P=places(),a=roofQ(+j),b={...roofQ(+i),hE:DEF.hE},s=P[j][3]?1:-1;V3.sel=+i;posSet(+i,joinQ(a,P[j],b,s,0,isR(b)||!P[j][3]));render()});
+$('siIn').addEventListener('change',e=>{const i=e.target.dataset.jn,j=e.target.value;if(i==null)return;e.stopPropagation();if(j==='')return;$('siMsg').textContent='';const P=places(),a=roofQ(+j),b={...roofQ(+i),hE:DEF.hE},s=P[j][3]?1:-1;V3.sel=+i;posSet(+i,joinQ(a,P[j],b,s,null,isR(b)||!P[j][3]));render()});
 $('siAuto').onclick=()=>{roofsOf(S).forEach((_,i)=>rset(i,{pos:[]}));render();see3('cheo')};
 // kéo để dời; kéo chấm tròn để xoay, bắt theo góc của mái khác hoặc từng 15 độ. Giữ Shift thì không hít
 {const e=$('site'),xy=v=>{const m=e.getScreenCTM().inverse();return[v.clientX*m.a+m.e,v.clientY*m.d+m.f]};
