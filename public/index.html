@@ -921,7 +921,7 @@ function sizeOf(q,ph,mt){const{w:W,h:H}=ph,px=(a,b)=>Math.hypot((a[0]-b[0])*W,(a
  const k0=aspect(Q,W,H),k=k0||D/L,I=inv(homo(Q)),a=at(I,...z.a),b=at(I,...z.b),on=[...a,...b].every(v=>v>-.1&&v<1.1),x=on?z.m/Math.hypot(a[0]-b[0],(a[1]-b[1])*k):L;
  return isFinite(x)?[x,x*k,k0?1:0]:null}
 let how=null;
-function measure(){how=null;const list=roofsOf(S);list.forEach((q,i)=>{const ph=PHS[q.ph];if(!ph||q.fix)return;const z=sizeOf(q,ph,meta(q.ph));if(!z){if(q.shape=='para'&&okQ(q)){const g=lean(q,ph.w,ph.h)[0]>0?'r':'l';if(i==(S.roofs.length?S.act:0))S.algn=g;else S.roofs=S.roofs.map((y,j)=>j==i?{...y,algn:g}:y)}return}const v=z.slice(0,2).map(x=>Math.round(lim(x,.5,500)*100)/100),x=z.length>3?{top:Math.round(z[3]*100)/100,tl:Math.round(z[4]*100)/100,algn:z[5]||'x'}:{};
+function measure(){settle();how=null;const list=roofsOf(S);list.forEach((q,i)=>{const ph=PHS[q.ph];if(!ph||q.fix)return;const z=sizeOf(q,ph,meta(q.ph));if(!z){if(q.shape=='para'&&okQ(q)){const g=lean(q,ph.w,ph.h)[0]>0?'r':'l';if(i==(S.roofs.length?S.act:0))S.algn=g;else S.roofs=S.roofs.map((y,j)=>j==i?{...y,algn:g}:y)}return}const v=z.slice(0,2).map(x=>Math.round(lim(x,.5,500)*100)/100),x=z.length>3?{top:Math.round(z[3]*100)/100,tl:Math.round(z[4]*100)/100,algn:z[5]||'x'}:{};
   if(i==(S.roofs.length?S.act:0)){[S.rl,S.rw]=v;Object.assign(S,x);how=z}else S.roofs=S.roofs.map((y,j)=>j==i?{...y,rl:v[0],rw:v[1],...x}:y)})}
 const homo=q=>{const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,d=y1-y2,e=y3-y2,f=y0-y1+y2-y3,D=a*e-b*d,g=(c*e-b*f)/D,h=(a*f-c*d)/D;return[x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1]};
 const inv=([a,b,c,d,e,f,g,h,i])=>[e*i-f*h,c*h-b*i,b*f-c*e,f*g-d*i,a*i-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d];
@@ -1145,12 +1145,25 @@ const AUT=new Set(); // mái đang để trang tự nhận hình
 const angle=(u,v)=>{const a=Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1])*180/Math.PI);return Math.min(a,180-a)};
 function guess(q,ph,tol=8){if(q.shape=='tri'||!okQ(q))return null;const X=q.quad.map(p=>[p[0]*ph.w,p[1]*ph.h]),d=X.map((p,i)=>{const n=X[(i+1)%4];return[n[0]-p[0],n[1]-p[1]]}),l=d.map(v=>Math.hypot(...v)),a=angle(d[0],d[2]),b=angle(d[1],d[3]),Q=q.quad,turn=k=>[0,1,2,3].map(i=>[...Q[(i+k)%4]]);
  if(a<=tol&&b<=tol)return{shape:angle([d[0][0]-d[2][0],d[0][1]-d[2][1]],[d[1][0]-d[3][0],d[1][1]-d[3][1]])>=88-tol*1.25?'rect':'para',quad:turn(0)};
- if(Math.min(a,b)>20)return null; // tứ giác lệch cả bốn cạnh: để người dùng tự chọn
+ // tứ giác lệch cả bốn cạnh thì lấy cặp cạnh gần song song nhất, vẫn sát hơn hình chữ nhật
  // hai cạnh song song là nóc và mép dưới; mái dốc bốn phía có nóc ngắn hơn
  const k=a<=b?(l[0]<=l[2]?0:2):(l[1]<=l[3]?1:3),s=(k+2)%4,[A,B]=[X[(s+1)%4],X[s]],e=[(B[0]-A[0])/l[s],(B[1]-A[1])/l[s]],at=(X[k][0]-A[0])*e[0]+(X[k][1]-A[1])*e[1];return{shape:'trap',quad:turn(k),k:l[k]/l[s],o:Math.max(0,at/l[s])}}
 const reform=q=>{const ph=PHS[q.ph],g=ph&&guess(q,ph);if(!g||g.shape==q.shape&&g.quad.every((p,i)=>p[0]==q.quad[i][0]&&p[1]==q.quad[i][1]))return q;const n={...q,shape:g.shape,quad:g.quad,man:[],fix:meta(q.ph).rul.length?false:q.fix};if(g.shape=='trap')Object.assign(n,{top:Math.round(q.rl*g.k*100)/100,tl:Math.round(q.rl*g.o*100)/100,algn:'x'});else if(g.shape=='para')Object.assign(n,{algn:lean(n,ph.w,ph.h)[0]>0?'r':'l',top:Math.round(q.rl*70)/100});
  if(q.obs.length&&okQ(q)&&okQ(n)){const M=RM(q),I=inv(RM(n));n.obs=q.obs.map(o=>[...toBox(I,box(o).map(([x,y])=>at(M,x,y))),...o.slice(4)])}AUT.add(q.rid);return n};
-const FNAME={rect:'hình chữ nhật',trap:'hình thang',para:'hình bình hành'};
+// hình thang phải có cạnh nóc đúng là cạnh ngắn (hoặc dài) như tên hình; sai thì xoay lại bốn góc cho khớp
+const spinQ=(q,k)=>{const n={...q,quad:[0,1,2,3].map(i=>[...q.quad[(i+k)%4]]),man:[]};if(q.fix&&!(q.top<q.rl-.005))n.fix=false;if(q.obs.length){const M=RM(q),I=inv(RM(n));n.obs=q.obs.map(o=>[...toBox(I,box(o).map(([x,y])=>at(M,x,y))),...o.slice(4)])}return n};
+const isT=q=>q.shape=='trap'||q.shape=='trapi';
+function upright(q){const ph=PHS[q.ph];if(!ph||!isT(q)||!okQ(q))return q;const X=q.quad.map(p=>[p[0]*ph.w,p[1]*ph.h]),d=X.map((p,i)=>{const n=X[(i+1)%4];return[n[0]-p[0],n[1]-p[1]]}),l=d.map(v=>Math.hypot(...v)),side=angle(d[1],d[3])+8<angle(d[0],d[2])&&meta(q.ph).top?1:0,big=l[side]>l[side+2]*1.01,sm=l[side]*1.01<l[side+2];
+ const k=side+((q.shape=='trap'?big:sm)?2:0);return k?spinQ(q,k):q}
+// chạy trước mỗi lần đo, trừ lúc đang kéo: hình dùng để tính luôn phải là hình thấy trên ảnh
+function settle(){if(DR)return;const done=[],fx=(q,i)=>{if(!q.ph||!PHS[q.ph]||q.shape=='tri'||!okQ(q))return q;let n=upright(q);if(meta(q.ph).top&&(q.shape=='rect'||q.shape=='para')){const g=guess(q,PHS[q.ph],12);if(g&&g.shape!=q.shape)n=reform(q)}if(n!==q)done.push(`Mái ${i+1} đang tính là ${FNAME[n.shape]}`);return n};
+ const L=roofsOf(S).map(fx);if(!done.length)return;if(S.roofs.length){S.roofs=L;Object.assign(S,L[S.act])}else Object.assign(S,L[0]);SEL.clear();note=done.join('. ')+'.';fill()}
+// người dùng tự chọn hình trên bản vẽ: đưa bốn góc về đúng hình đó để ảnh và 3D luôn giống nhau
+function fitShape(){const ph=PHS[S.ph];if(!ph||!okQ(S)||S.shape=='tri')return;const X=S.quad.map(p=>[p[0]*ph.w,p[1]*ph.h]),[a,b,c,d]=X,l=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);let N=null;
+ if(isT(S)){const r=l(a,b)/l(d,c);if(r>.97&&r<1.03){const T=S.shape=='trap',[p,q]=T?[a,b]:[d,c],e=[(q[0]-p[0])*.2,(q[1]-p[1])*.2],[f,g]=T?[d,c]:[a,b],n=l(f,g),u=[(g[0]-f[0])/n,(g[1]-f[1])/n],o=(p[0]+e[0]-f[0])*u[0]+(p[1]+e[1]-f[1])*u[1],m=lim(o,0,Math.max(0,n-l(p,q)*.6))-o,P=[p[0]+e[0]+u[0]*m,p[1]+e[1]+u[1]*m],Q=[q[0]-e[0]+u[0]*m,q[1]-e[1]+u[1]*m];N=T?[P,Q,c,d]:[a,b,Q,P]}}
+ else if(meta(S.ph).top){const g=guess(S,ph,12);if(!g||g.shape!=S.shape){const w=[c[0]-d[0],c[1]-d[1]],L=l(d,c)||1,e=[w[0]/L,w[1]/L],m=[(a[0]+b[0]-c[0]-d[0])/2,(a[1]+b[1]-c[1]-d[1])/2],t=m[0]*e[0]+m[1]*e[1],h=[m[0]-t*e[0],m[1]-t*e[1]],sh=S.shape=='para'?(Math.abs(t)>L*.15?t:L*.25*(t<0?-1:1)):0,o=[h[0]+e[0]*sh,h[1]+e[1]*sh];N=[[d[0]+o[0],d[1]+o[1]],[c[0]+o[0],c[1]+o[1]],c,d]}}
+ if(N){const Q=N.map(([x,y])=>[lim(x/ph.w,0,1),lim(y/ph.h,0,1)]);if(convex(Q))S.quad=Q}}
+const FNAME={rect:'hình chữ nhật',trap:'hình thang, nóc ngắn',trapi:'hình thang, mép dưới ngắn',para:'hình bình hành'};
 // chỉ đụng tới mái đang là chữ nhật, hoặc mái trang đã tự nhận hình trước đó
 const reformAll=ids=>{sync();const done=[];S.roofs=S.roofs.map((q,i)=>{if(!ids.includes(i)||q.shape!='rect'&&!AUT.has(q.rid))return q;const n=reform(q);if(n!==q)done.push(`Mái ${i+1} đang tính là ${FNAME[n.shape]}`);return n});Object.assign(S,S.roofs[S.act]);if(done.length)note=done.join('. ')+'.';fill()};
 const skew=q=>{const ph=PHS[q.ph],g=ph&&q.shape=='rect'&&okQ(q)&&guess(q,ph,12);return!!g&&g.shape!='rect'};
@@ -1482,7 +1495,7 @@ const savePng=async()=>{try{await give(fname('bo-tri-tam-pin')+'.png',await phot
 // ---------- sự kiện
 const num=t=>{t=String(t).trim();return parseFloat(t.replace(/\./g,'').replace(',','.'))||0};
 document.addEventListener('input',e=>{const id=e.target.id,d=DEFN[id];if(!d)return;const v=e.target.value,lk={pv:'pv',invMode:'inv',batMod:'bat'}[id];if(lk){if(v.startsWith('L:')){const q=libGet(lk,v.slice(2));if(q)dsApply(lk,q);return}if(id=='invMode'&&v=='auto'&&S.invLib)$('dcac').value=S.dcac=DEF.dcac;S[LREF[lk]]=''}
- if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape'){AUT.delete(S.rid);reshape(o)}if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat(ZERO.has(id)&&!v.trim()&&!e.target.validity.badInput?0:v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
+ if(typeof d[2]=='object'){const o=S[id];S[id]=v;if(id=='shape'){AUT.delete(S.rid);reshape(o);if(S.ph)fitShape()}if(id=='algn'){S.fix=true;if(v=='x')S.tl=Math.round((S.rl-(S.shape=='tri'?0:S.top))*50)/100}}else{let x=BIG.has(id)?num(v.replace(/[^\d]/g,'')):parseFloat(ZERO.has(id)&&!v.trim()&&!e.target.validity.badInput?0:v);if(!isFinite(x))return;if(x<d[4]||x>d[5]){if(!BIG.has(id)){e.target.setAttribute('aria-invalid','true');return}x=Math.min(d[5],x)}
   if(['nWant','iM','iS'].includes(id))x=Math.max(1,Math.round(x));if(['invQ','strN','iPar','bPar'].includes(id))x=Math.round(x);e.target.removeAttribute('aria-invalid');S[id]=x;if(['rl','rw','top','tl'].includes(id))S.fix=true;if(BIG.has(id)){e.target.value=nf(x)}}
  const own={W:'pvName',iKW:'invName',bE:'batName'}[id];if(own){S[own]='';S[own.replace('Name','Lib')]='';libSel()}if(id=='pv'&&PV[v]){Object.assign(S,PV[v]);fill()}
  render()});
