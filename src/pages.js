@@ -26,9 +26,15 @@ export const loginPage = (clientId, loginNonce, nonce) => shell('Đăng nhập',
 <p id="msg" role="status">${clientId ? '' : 'Đăng nhập Google chưa được cài đặt.'}</p>
 <script nonce="${nonce}">
 const box=document.getElementById('gg'),msg=document.getElementById('msg'),say=(t,c)=>{msg.textContent=t;msg.className=c||''};
+// Lỗi lần đầu thì tự làm mới trang một lần, lần sau mới báo lỗi
+const mark=v=>{try{v?sessionStorage.setItem('lai',v):sessionStorage.removeItem('lai')}catch(e){}};
+let retried=false;try{retried=sessionStorage.getItem('lai')=='1'}catch(e){retried=true}
+if(retried){mark('');say('Trang vừa được làm mới. Hãy bấm nút đăng nhập lần nữa.')}
 async function done(r){say('Đang đăng nhập…');
  try{const q=await fetch('/api/dang-nhap',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:r.credential})}),d=await q.json();
-  if(q.ok)return location.replace('/');say(d.error,'bad')}catch(e){say('Không kết nối được. Hãy thử lại.','bad')}}
+  if(q.ok)return location.replace('/');
+  if(d.again&&!retried){mark('1');return location.reload()}
+  say(d.error,'bad')}catch(e){say('Không kết nối được. Hãy thử lại.','bad')}}
 function ready(){google.accounts.id.initialize({client_id:box.dataset.client,nonce:box.dataset.nonce,callback:done,auto_select:false});
  google.accounts.id.renderButton(box,{theme:'filled_blue',size:'large',text:'signin_with',locale:'vi',width:Math.min(320,box.clientWidth)})}
 </script>${clientId ? `<script nonce="${nonce}">const s=document.createElement('script');s.nonce='${nonce}';s.src='https://accounts.google.com/gsi/client?hl=vi';s.onload=ready;s.onerror=()=>say('Không tải được nút đăng nhập Google. Hãy tắt chặn quảng cáo rồi tải lại trang.','bad');document.head.append(s)</script>` : ''}</main>`);

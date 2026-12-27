@@ -3,6 +3,7 @@ import { loginPage, adminPage, topBar } from './pages.js';
 
 const DAY = 86_400_000;
 const SESSION = 30 * DAY;
+const NONCE_SECONDS = 86_400;
 const COOKIE = '__Host-phien';
 const NONCE = '__Host-nonce';
 const BASE = {
@@ -46,7 +47,14 @@ async function login(req, env) {
   const nonce = readCookie(req, NONCE);
   const body = await req.json().catch(() => null);
   const email = await verifyGoogle(body?.credential, env.GOOGLE_CLIENT_ID, nonce);
-  if (!email) return reply({ error: 'Đăng nhập không hợp lệ hoặc đã quá lâu. Hãy tải lại trang rồi thử lại.' }, 401);
+  if (!email) {
+    // Chỉ ghi loại lỗi, không ghi email hay mã đăng nhập
+    console.warn(nonce ? 'dang-nhap: ma khong hop le' : 'dang-nhap: thieu cookie');
+    const error = nonce
+      ? 'Google chưa xác nhận được lần đăng nhập này. Hãy tải lại trang rồi thử lại.'
+      : 'Trình duyệt không giữ được cookie của trang. Hãy cho phép cookie, hoặc mở trang bằng Chrome hay Edge ở cửa sổ thường.';
+    return reply({ error, again: true }, 401);
+  }
   const key = emailKey(email);
   const user = key && (await env.DB.prepare('SELECT key FROM users WHERE key = ?').bind(key).first());
   if (!user) return reply({ error: `${email} chưa được cấp quyền. Hãy nhờ người quản trị thêm Gmail này, hoặc đăng nhập bằng tài khoản khác.` }, 403);
@@ -137,10 +145,13 @@ async function handle(req, env) {
   }
   if (!user) {
     if (path.startsWith('/api/')) return reply({ error: 'Bạn cần đăng nhập lại.' }, 401);
+    // Trình duyệt tự xin biểu tượng trang; không để yêu cầu này mở thêm một trang đăng nhập
+    if (path === '/favicon.ico') return new Response(null, { status: 204, headers: BASE });
     if (path !== '/') return new Response(null, { status: 302, headers: { ...BASE, location: '/' } });
-    const loginNonce = randomId();
+    // Giữ mã đang có: đổi mã sẽ làm hỏng trang đăng nhập đã mở trước đó trên cùng trình duyệt
+    const loginNonce = readCookie(req, NONCE) || randomId();
     const nonce = randomId();
-    return page(loginPage(env.GOOGLE_CLIENT_ID, loginNonce, nonce), nonce, [cookie(NONCE, loginNonce, 3600)]);
+    return page(loginPage(env.GOOGLE_CLIENT_ID, loginNonce, nonce), nonce, [cookie(NONCE, loginNonce, NONCE_SECONDS)]);
   }
 
   if (path === '/api/thiet-bi' && !post) return listDevices(env, user.role === 'admin');
