@@ -19,6 +19,10 @@ Sửa `public/index.html` rồi đẩy lên nhánh `main`. Cloudflare tự đưa
 2. Giữ tên Worker là `tinh-vat-tu-dien-mat-troi` (phải trùng `name` trong `wrangler.jsonc`), để trống lệnh build, lệnh deploy là `npx wrangler deploy`.
 3. Bấm Save and Deploy.
 
+## Tự đọc ảnh, bản vẽ mái
+
+`src/ai.js` gọi Workers AI (binding `AI`): Qwen 3.8 27B, khi lỗi hoặc gần hết lượt thì dùng Gemma 4 26B. Bảng `ai_use` trong D1 đếm số neuron mỗi ngày và dừng ở 10.000, là phần miễn phí của Cloudflare, tính lại lúc 7 giờ sáng giờ Việt Nam.
+
 ## Dữ liệu
 
-Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không gửi lên máy chủ. Máy chủ chỉ lưu danh sách Gmail được vào, lần đăng nhập gần nhất và thư viện thiết bị (thông số đọc từ datasheet, không lưu file PDF). Người quản trị thêm, xóa thiết bị; mọi người được đăng nhập đều chọn được. Thiết bị do người khác thêm chỉ nằm trên trình duyệt của họ. Dùng "Tải file sao lưu" để chuyển sang máy khác.
+Công trình và ảnh mái được lưu trong trình duyệt của người dùng, không lưu trên máy chủ. Khi tự nhận diện mái, ảnh được gửi qua máy chủ tới Workers AI để đọc rồi bỏ đi. Máy chủ chỉ lưu danh sách Gmail được vào, lần đăng nhập gần nhất và thư viện thiết bị (thông số đọc từ datasheet, không lưu file PDF). Người quản trị thêm, xóa thiết bị; mọi người được đăng nhập đều chọn được. Thiết bị do người khác thêm chỉ nằm trên trình duyệt của họ. Dùng "Tải file sao lưu" để chuyển sang máy khác.

@@ -11,6 +11,10 @@
     // Mọi yêu cầu đều qua kiểm tra đăng nhập trước khi trả file
     "run_worker_first": true
   },
+  // Workers AI để đọc ảnh, bản vẽ mái; src/ai.js tự dừng khi hết phần miễn phí mỗi ngày
+  "ai": {
+    "binding": "AI"
+  },
   "vars": {
     // Mã công khai của Google (không phải mật khẩu)
     "GOOGLE_CLIENT_ID": "939149070021-cklmkvc7lj632t9vjcqfb10savnhll80.apps.googleusercontent.com"

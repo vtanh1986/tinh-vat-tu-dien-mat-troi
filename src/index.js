@@ -1,4 +1,5 @@
 import { verifyGoogle, emailKey, randomId, sha256 } from './auth.js';
+import { readImage } from './ai.js';
 import { loginPage, adminPage, topBar } from './pages.js';
 
 const DAY = 86_400_000;
@@ -128,6 +129,16 @@ async function changeDevices(req, env) {
   return listDevices(env, true);
 }
 
+// Đọc ảnh mái bằng AI: ai đăng nhập cũng dùng được
+async function photo(req, env) {
+  if (+(req.headers.get('content-length') || 0) > 3_000_000) return reply({ error: 'Ảnh quá lớn.' }, 413);
+  const body = await req.json().catch(() => null);
+  const ok = typeof body?.prompt === 'string' && body.prompt.length <= 8000 && typeof body.image === 'string' && body.image.length <= 3_000_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]/.test(body.image);
+  if (!ok) return reply({ error: 'Ảnh không hợp lệ.' }, 400);
+  const r = await readImage(env, body);
+  return reply(r.body, r.status);
+}
+
 async function handle(req, env) {
   const url = new URL(req.url);
   const path = url.pathname;
@@ -155,6 +166,7 @@ async function handle(req, env) {
   }
 
   if (path === '/api/thiet-bi' && !post) return listDevices(env, user.role === 'admin');
+  if (path === '/api/doc-anh') return post && env.AI ? photo(req, env) : reply({ ai: !!env.AI });
   if (path === '/quan-tri' || path.startsWith('/api/')) {
     if (user.role !== 'admin') {
       return path === '/quan-tri' ? new Response(null, { status: 302, headers: { ...BASE, location: '/' } }) : reply({ error: 'Chỉ người quản trị làm được việc này.' }, 403);
