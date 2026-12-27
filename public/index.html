@@ -1463,7 +1463,7 @@ const onSite=(q,[cx,cy,a])=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.P
 const rset=(i,o)=>{sync();if(i==S.act)Object.assign(S,o);S.roofs=S.roofs.map((q,j)=>j==i?{...q,...o}:q)};
 const posSet=(i,p)=>{const P=places(),r=n=>Math.round(n*100)/100;P[i]=P[i].map((v,k)=>p[k]??v);P.forEach((v,j)=>{const q=roofQ(j);rset(j,{pos:v.map(r),ps:q.ph&&PHS[q.ph]?sigQ(q):''})})};
 let SV=null,SD=null;
-function siteDraw(){const e=$('site'),P=places(),Q=P.map((_,i)=>roofQ(i)),G=Q.map((q,i)=>{const f=onSite(q,P[i]),k=Math.cos(pitR(q));return{f,pts:poly(q).map(([x,y])=>f(x,y*k))}});
+function siteDraw(){const e=$('site'),P=places(),Q=P.map((_,i)=>roofQ(i)),WS=weld(P,Q),G=Q.map((q,i)=>{const f=onSite(q,P[i]),k=Math.cos(pitR(q));return{f,pts:poly(q).map(([x,y])=>{const p=f(x,y*k),d=WS[i]?.at(x,y*k);return d?[p[0]+d[0],p[1]+d[1]]:p})}});
  if(!SD){const A=G.flatMap(g=>g.pts),X=A.map(p=>p[0]),Y=A.map(p=>p[1]),m=2.2;SV=[Math.min(...X)-m,Math.min(...Y)-m,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+2*m]}
  const u=Math.max(SV[2]/620,SV[3]/360),n=v=>v.toFixed(2);let o='';
  G.forEach(({f,pts},i)=>{const q=Q[i],on=i==V3.sel,D=depQ(q),c=f(q.rl/2,D/2),w=P[i][3]?'u':lowOf(q),t={d:[q.rl/2,D],u:[q.rl/2,0],l:[0,D/2],r:[q.rl,D/2]}[w],s=[t[0]+(q.rl/2-t[0])*.45,t[1]+(D/2-t[1])*.45],h=f(q.rl/2,-26*u),h0=f(q.rl/2,0),fl=q.roofType=='bt'||!q.pit&&!isF(q);
@@ -1541,12 +1541,12 @@ function frame3(i,all){const z=R.per[i],q=z.q,O={lab:[],lin:[],cols:[],see:1};
 // tường nhà: từ mép dưới của mái xuống tới mặt đất g, lùi vào trong một chút cho ra dáng mái chìa
 function wallsOf(m,Q,g){const sg=areaP(Q)<0?-1:1,n=Q.length;if(!(Math.min(...Q.map(p=>p[2]))>g+.05))return;for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;let N=[(b[1]-a[1])/l,-(b[0]-a[0])/l,0];if(sg<0)N=N.map(v=>-v);m.face([[a[0],a[1],g],[b[0],b[1],g],b,a],N,[.93,.89,.8])}}
 // mái tôn, kliplock, ngói, bê tông phẳng: mặt mái, ray, kẹp, chân đỡ, tấm pin theo đúng vị trí đang tính
-function roof3(i,pl){const q={...roofQ(i),hE:pl[4]},fp=pl[3]?-1:1,z=R.per[i],hw=z.hw,flat=q.roofType=='bt',t=pitR(q),sn=Math.sin(t),cs=Math.cos(t),up=[0,-sn*fp,cs],pt=S.pt/1000,O={lab:[],lin:[],cols:[],see:1},pv=mesh(),rk=mesh(),rf=mesh(),wl=mesh(),gr=mesh(),D=q.rw,h0=q.hE;
+function roof3(i,pl,cen){const q={...roofQ(i),hE:pl[4]},fp=pl[3]?-1:1,z=R.per[i],hw=z.hw,flat=q.roofType=='bt',t=pitR(q),sn=Math.sin(t),cs=Math.cos(t),up=[0,-sn*fp,cs],pt=S.pt/1000,O={lab:[],lin:[],cols:[],see:1},pv=mesh(),rk=mesh(),rf=mesh(),wl=mesh(),gr=mesh(),D=q.rw,h0=q.hE;
  const P=(x,v,o=0)=>[x,-v*cs-fp*sn*o,h0+(fp<0?v:D-v)*sn+cs*o],F=poly(q).filter((p,k,a)=>{const o=a[(k+a.length-1)%a.length];return Math.hypot(p[0]-o[0],p[1]-o[1])>1e-6}),E=edges(q,0),K={ton:[.66,.27,.2],klip:[.56,.61,.66],ngoi:[.74,.38,.25],bt:[.8,.78,.75]}[q.roofType]||[.7,.7,.7],dk=K.map(v=>v*.86),th=flat?.12:.05;
  {const T=F.map(([x,y])=>P(x,y)),B=F.map(([x,y])=>P(x,y,-th));const I=ears(F);rf.face(T,up,K,true,I);rf.face(B,up.map(v=>-v),dk,true,I);T.forEach((a,k)=>{const n=(k+1)%T.length,b=T[n];rf.face([a,b,B[n],B[k]],v3.n(v3.x(v3.sub(b,a),up)),dk)})}
  if(!flat){const tile=q.roofType=='ngoi',sx=Math.max(tile?.3:q.roofType=='klip'?.4:.25,q.rl/110);for(let x=sx/2;x<q.rl;x+=sx){for(const[a,b]of spans(E,false,x))if(b-a>.05)rf.bar(P(x,a,.008),P(x,b,.008),tile?.02:.045,tile?.016:q.roofType=='klip'?.05:.026,up,dk,null,false)}
   if(tile)for(let v=Math.max(.34,D/90),d=v;v<D;v+=d){for(const[a,b]of spans(E,true,v))if(b-a>.05)rf.bar(P(a,v,.01),P(b,v,.01),.05,.03,up,dk,null,false)}}
- {const c=F.reduce((a,p)=>[a[0]+p[0]/F.length,a[1]+p[1]/F.length],[0,0]);wallsOf(wl,F.map(p=>{const l=Math.hypot(c[0]-p[0],c[1]-p[1]),k=flat||isP(q)?0:Math.min(.35/l,.2);return P(p[0]+(c[0]-p[0])*k,!flat&&(fp<0?p[1]>D-.01:p[1]<.01)?p[1]:p[1]+(c[1]-p[1])*k,-th)}),0)}
+ {const c=F.reduce((a,p)=>[a[0]+p[0]/F.length,a[1]+p[1]/F.length],[0,0]);wallsOf(wl,F.map((p,j)=>{const C=cen?.[j];if(C&&!flat){const x=C[0]-p[0],y=C[1]-p[1]*cs,k=Math.min(.35/(Math.hypot(x,y)||1),.2);return P(p[0]+x*k,p[1]+y*k/cs,-th)}const l=Math.hypot(c[0]-p[0],c[1]-p[1]),k=flat||isP(q)?0:Math.min(.35/l,.2);return P(p[0]+(c[0]-p[0])*k,!flat&&(fp<0?p[1]>D-.01:p[1]<.01)?p[1]:p[1]+(c[1]-p[1])*k,-th)}),0)}
  for(const[x,y,w,h]of q.obs||[]){const [a,b]=[P(0,(y+h)*D)[2],P(0,y*D)[2]].sort((m,n)=>m-n),X=(x+w/2)*q.rl,Y=-(y+h/2)*D*cs;rf.bar([X,Y,a-.02],[X,Y,b+.4],w*q.rl,h*D*cs,[0,1,0],[.74,.71,.67])}
  // mặt dưới tấm pin tại một điểm: mái dốc song song mặt mái, mái bằng nghiêng theo khung tam giác
  const mn=mini(q),o0=mn?.055:q.roofType=='ngoi'?.15:.11,C=z.cells||[],tt=q.tilt*Math.PI/180,tn=Math.tan(tt),U=flat?[0,-Math.sin(tt),Math.cos(tt)]:up,cellAt=(x,y)=>C.reduce((m,c)=>{const d=Math.hypot(Math.max(c.x-x,0,x-c.x-c.w),Math.max(c.y-y,0,y-c.y-c.h));return d<m[0]-1e-9?[d,c]:m},[1e9,null])[1],lift=(c,y)=>[0,h0+.14+(c.y+c.h-y)*tn][1],base=(x,y,c)=>{if(!flat)return P(x,y,o0);c=c||cellAt(x,y);return[x,-y,c?lift(c,y):h0+.14]};
@@ -1561,10 +1561,28 @@ function roof3(i,pl){const q={...roofQ(i),hE:pl[4]},fp=pl[3]?-1:1,z=R.per[i],hw=
  {const line=(a,b,s)=>{O.lin.push([a,b]);O.lab.push([v3.add(a,v3.sub(b,a),.5),s,'#b3261e'])};line(P(0,D+.4),P(q.rl,D+.4),nf(q.rl,2));line(P(-.4,0),P(-.4,D),nf(D,2));O.lab.push([[0,fp<0?0:-D*cs,h0*.5],`cao ${nf(h0,2)} m`,'#1b1614'])}
  O.parts={st:mesh(),pv,rk,rf,wl,gr};return O}
 const PT3=['st','rk','rf','wl','pv','gr'];
-function build3(){const n=R.per.length;if(V3.roof>=n)V3.roof=-1;const I=V3.roof<0?R.per.map((_,i)=>i):[V3.roof],M=Object.fromEntries(PT3.map(k=>[k,mesh()])),PL=places(),B=[];V3.lab=[];V3.lin=[];V3.cols=[];V3.hov=null;V3.tf=[];V3.see=1;V3.low=V3.roof<0?'d':PL[V3.roof][3]?'u':lowOf(roofsOf(S)[V3.roof]);let ext=false;
- for(const i of I){const fr=R.per[i].st?.length,q=roofQ(i),many=V3.roof<0,O=fr?frame3(i,many):roof3(i,PL[i]);if(!O)continue;
+// góc chung của các mái trên ảnh phải là một điểm trong 3D: nắn nhẹ từng mái về điểm trung bình. Chỉ đổi hình vẽ, không đổi số đo và vật tư
+function weld(PL,Q){const AP=Q.some(q=>q.pos?.length)?autoPos(Q.map(q=>({...q}))):null,G=Q.map((q,i)=>{if(isF(q)||!q.ph||!PHS[q.ph]||!okQ(q))return null;const im=PHS[q.ph],k=Math.cos(pitR(q)),s=Math.sin(pitR(q)),f=onSite(q,PL[i]),A=poly(q);return outl(q).map(([x,y],m)=>{const[u,v]=A[m],w=f(u,v*k),up=Q[i].rw;const wa=AP&&[...onSite(q,AP[i])(u,v*k),AP[i][4]+(AP[i][3]?v:up-v)*s];return{wa,i,m,ph:q.ph,im:[x*im.w,y*im.h],l:[u,v*k],w:[...w,PL[i][4]+(PL[i][3]?v:q.rw-v)*s],tol:.012*Math.max(im.w,im.h),d:[0,0,0],c:null}}).filter((p,m)=>q.shape!='tri'||m)}),all=G.flat().filter(Boolean),D2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),LIM=1,
+ // người dùng đã tự dời hai mái ra xa hơn chỗ trang tự xếp thì để nguyên
+ same=(a,b)=>!a.wa||D2(a.w,b.w)<=D2(a.wa,b.wa)+.04&&Math.abs(a.w[2]-b.w[2])<=Math.abs(a.wa[2]-b.wa[2])+.04,off=(p,a,e,w)=>{const A=a[w],E=e[w],P=p[w],x=E[0]-A[0],y=E[1]-A[1],t=lim(((P[0]-A[0])*x+(P[1]-A[1])*y)/(x*x+y*y||1),0,1);return Math.hypot(A[0]+x*t-P[0],A[1]+y*t-P[1])};
+ // giữa hình từng mái, để tường ở góc chung lùi vào cùng một chỗ
+ const cen=G.map(g=>g&&[0,1].map(k=>g.reduce((a,p)=>a+p.w[k]/g.length,0))),used=new Set();
+ for(const p of all){if(used.has(p))continue;const C=[p];used.add(p);for(const q of all)if(!used.has(q)&&q.ph==p.ph&&!C.some(z=>z.i==q.i)&&D2(p.im,q.im)<p.tol){C.push(q);used.add(q)}if(C.length<2||!C.every(a=>C.every(b=>same(a,b))))continue;const a=[0,1,2].map(k=>C.reduce((s,z)=>s+z.w[k]/C.length,0));if(C.some(z=>D2(z.w,a)>LIM||Math.abs(z.w[2]-a[2])>LIM))continue;const c=[0,1].map(k=>C.reduce((s,z)=>s+cen[z.i][k]/C.length,0));for(const z of C){z.d=a.map((v,k)=>v-z.w[k]);z.c=c;z.hit=1}}
+ // góc nằm giữa cạnh của mái khác thì kéo về đúng cạnh đó
+ for(const p of all){if(p.hit)continue;let b=null,m=p.tol;G.forEach((g,j)=>{if(!g||j==p.i||g[0].ph!=p.ph)return;g.forEach((a,k)=>{const e=g[(k+1)%g.length],x=e.im[0]-a.im[0],y=e.im[1]-a.im[1],L=x*x+y*y;if(L<1)return;const t=((p.im[0]-a.im[0])*x+(p.im[1]-a.im[1])*y)/L;if(t<=0||t>=1)return;const d=Math.hypot(a.im[0]+x*t-p.im[0],a.im[1]+y*t-p.im[1]);if(d<m){m=d;b=[a,e]}})});if(!b||p.wa&&off(p,...b,'w')>off(p,...b,'wa')+.04)continue;
+  const[A,E]=b.map(z=>z.w.map((v,k)=>v+z.d[k])),x=E[0]-A[0],y=E[1]-A[1],t=lim(((p.w[0]-A[0])*x+(p.w[1]-A[1])*y)/(x*x+y*y||1),0,1),a=A.map((v,k)=>v+(E[k]-v)*t);if(D2(p.w,a)<LIM&&Math.abs(p.w[2]-a[2])<LIM)p.d=a.map((v,k)=>v-p.w[k])}
+ return G.map((g,i)=>g&&g.some(p=>p.c||p.d.some(v=>Math.abs(v)>1e-6))?{at:mvc(g.map(p=>p.l),g.map(p=>p.d)),
+  // tâm lùi tường của góc chung, đổi về hệ của mái
+  cen:g.map(p=>{if(!p.c)return null;const[x,y]=rot(p.c[0]-PL[i][0],p.c[1]-PL[i][1],-PL[i][2]);return[x+Q[i].rl/2,y+depQ(Q[i])/2]})}:null)}
+// nội suy độ dời ở các góc cho mọi điểm trong mái (tọa độ giá trị trung bình), trên cạnh thì đi thẳng giữa hai góc
+const mvc=(P,D)=>(x,y)=>{const n=P.length,S=P.map(p=>[p[0]-x,p[1]-y]),r=S.map(s=>Math.hypot(...s)),o=[0,0,0];for(let i=0;i<n;i++)if(r[i]<1e-6)return D[i];
+ const T=S.map((s,i)=>{const q=S[(i+1)%n],k=r[(i+1)%n],a=s[0]*q[1]-s[1]*q[0],d=s[0]*q[0]+s[1]*q[1];if(Math.abs(a)<1e-7&&d<0)return null;return Math.abs(a)<1e-12?0:(r[i]*k-d)/a});
+ for(let i=0;i<n;i++)if(T[i]==null){const j=(i+1)%n,t=r[i]/(r[i]+r[j]);return D[i].map((v,k)=>v+(D[j][k]-v)*t)}
+ let w=0;for(let i=0;i<n;i++){const v=(T[(i+n-1)%n]+T[i])/r[i];w+=v;for(let k=0;k<3;k++)o[k]+=v*D[i][k]}return Math.abs(w)<1e-9?[0,0,0]:o.map(v=>v/w)};
+function build3(){const n=R.per.length;if(V3.roof>=n)V3.roof=-1;const I=V3.roof<0?R.per.map((_,i)=>i):[V3.roof],M=Object.fromEntries(PT3.map(k=>[k,mesh()])),PL=places(),WD=V3.roof<0?weld(PL,PL.map((_,i)=>roofQ(i))):[],B=[];V3.lab=[];V3.lin=[];V3.cols=[];V3.hov=null;V3.tf=[];V3.see=1;V3.low=V3.roof<0?'d':PL[V3.roof][3]?'u':lowOf(roofsOf(S)[V3.roof]);let ext=false;
+ for(const i of I){const fr=R.per[i].st?.length,q=roofQ(i),many=V3.roof<0,O=fr?frame3(i,many):roof3(i,PL[i],WD[i]?.cen);if(!O)continue;
   // khung thép dựng trong hệ đã xoay theo cạnh thấp nên phải đưa về hướng hình mái trước
-  const f=onSite(q,PL[i]),g=fr?unLow(q):(x,y)=>[x,y],zo=fr&&q.roofType!='xe'?S.stZ:0,T=many?p=>{const[x,y]=f(...g(p[0],-p[1]));return[x,-y,p[2]+zo]}:p=>p,o=T([0,0,0]),ax=T([1,0,0]),ay=T([0,1,0]),N=many?v=>[v[0]*(ax[0]-o[0])+v[1]*(ay[0]-o[0]),v[0]*(ax[1]-o[1])+v[1]*(ay[1]-o[1]),v[2]]:v=>v;
+  const f=onSite(q,PL[i]),g=fr?unLow(q):(x,y)=>[x,y],zo=fr&&q.roofType!='xe'?S.stZ:0,T0=many?p=>{const[x,y]=f(...g(p[0],-p[1]));return[x,-y,p[2]+zo]}:p=>p,wd=!fr&&WD[i],zt=p=>PL[i][4]+(PL[i][3]?-p[1]:depQ(q)+p[1])*Math.tan(pitR(q)),T=wd?p=>{const a=T0(p),d=wd.at(p[0],-p[1]);return[a[0]+d[0],a[1]-d[1],a[2]+d[2]*lim(p[2]/Math.max(.1,zt(p)),0,1)]}:T0,o=T0([0,0,0]),ax=T0([1,0,0]),ay=T0([0,1,0]),N=many?v=>[v[0]*(ax[0]-o[0])+v[1]*(ay[0]-o[0]),v[0]*(ax[1]-o[1])+v[1]*(ay[1]-o[1]),v[2]]:v=>v;
   V3.tf[i]=T;for(const k of PT3)many?M[k].add(O.parts[k],T,N):M[k]=O.parts[k];V3.cols.push(...O.cols.map(c=>({...c,a:T(c.a),b:T(c.b)})));B.push(...O.box.map(T));if(many){B.push(...O.box.map(p=>{const v=T(p);return[v[0],v[1],0]}))}
   if(many){const b=O.box.map(T),c=[0,1].map(k=>(Math.min(...b.map(p=>p[k]))+Math.max(...b.map(p=>p[k])))/2);const zt=Math.max(...b.map(p=>p[2]));if(n>1){B.push([...c,zt+1]);V3.lab.push([[...c,zt+.5],`Mái ${i+1}`,'#1b1614'])}}
   if(!many||n<2){V3.lab.push(...O.lab.map(([p,...r])=>[T(p),...r]));V3.lin.push(...O.lin.map(l=>l.map(T)));if(!many)V3.see=O.see}
@@ -2006,7 +2024,7 @@ const start=async h=>{let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}cat
  const ro=new ResizeObserver(()=>{draw();placeFl()});ro.observe($('plan'));const r2=new ResizeObserver(()=>{if(PH)zfit();shot();placeFl()});r2.observe($('photoBand'));window.addEventListener('beforeprint',draw);
  if(C.on&&(!m||m.t<=C.t))stash();else if(!C.on&&live()[0])await openCt(live()[0].id);list();stat();if(framed&&window.claude?.use)cloud().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,O,X,ct:C}));hot?.ready?hot.ready(start):start(hot?.data);
-window.solar={edge:(k,i)=>{setEdge(k,i);render()},edges2:()=>edgesOf(S,flipOf()),places,S:()=>S,calc,DEF,billOf,xlsx,sizeOf,poly,edges,RM,at};
+window.solar={edge:(k,i)=>{setEdge(k,i);render()},edges2:()=>edgesOf(S,flipOf()),places,weld:()=>{const P=places(),Q=P.map((_,i)=>roofQ(i)),W=weld(P,Q);return Q.map((q,i)=>{const f=onSite(q,P[i]),c=Math.cos(pitR(q)),s=Math.sin(pitR(q));return poly(q).map(([x,y])=>{const d=W[i]?.at(x,y*c)||[0,0,0],w=f(x,y*c);return[w[0]+d[0],w[1]+d[1],P[i][4]+(P[i][3]?y:q.rw-y)*s+d[2]]})})},S:()=>S,calc,DEF,billOf,xlsx,sizeOf,poly,edges,RM,at};
 }
 </script>
 </body>
