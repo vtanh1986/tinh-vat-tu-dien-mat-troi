@@ -23,7 +23,7 @@ Sửa `public/index.html` rồi đẩy lên nhánh `main`. Cloudflare tự đưa
 
 `src/ai.js` gọi Workers AI (binding `AI`): Qwen 3.8 27B, khi lỗi hoặc gần hết lượt thì dùng Gemma 4 26B. Bảng `ai_use` trong D1 đếm số neuron mỗi ngày và dừng ở 10.000, là phần miễn phí của Cloudflare, tính lại lúc 7 giờ sáng giờ Việt Nam.
 
-Với bản vẽ mặt bằng mái, AI chỉ tìm khung mái và kích thước; trang nắn thẳng ảnh rồi tự chia mặt mái theo nét vẽ (các khối chữ nhật, đường xéo 45°, vùng có nét ngói). Bản vẽ không đủ rõ thì dùng mặt mái AI trả về.
+Với bản vẽ mặt bằng mái, AI chỉ tìm khung mái và kích thước; trang nắn thẳng ảnh (cả ảnh chụp xiên lẫn giấy cong) rồi tự chia mặt mái theo nét vẽ (các khối chữ nhật, đường xéo 45°, vùng có nét ngói). Bản vẽ không đủ rõ thì dùng mặt mái AI trả về.
 
 ## Dữ liệu
 
