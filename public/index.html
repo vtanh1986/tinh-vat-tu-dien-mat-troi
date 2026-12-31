@@ -2071,19 +2071,23 @@ function yearOf(q,C,SU,W,each){const t=q.tilt*RAD,tn=Math.tan(t),d=LOWV[lowOf(q)
  return{E:got/n,F:full/n,loss:1-got/full,each:e}}
 // xếp lại n tấm với thông số khung mới; trả về tấm theo hình mái
 function relay(q,n){const t=turnQ({...q,man:[]}),L=layout(t).filter(l=>l.cap>=n);if(!L.length)return[];const f=unLow(q),k=side(q),back=z=>z.cells.map(c=>{const[x,y,w,h]=boxBy(f,c.x,c.y,c.w,c.h);return{x,y,w,h,r:k?1-c.r:c.r}});return[[back(place(t,L[0],n)),back(place(t,L[0],L[0].cap))]]}
+// số cụm tấm liền nhau: càng ít cụm càng đỡ tốn ray, kẹp
+function groups(C){const L=new Set(C.keys());let k=0;while(L.size){const g=[L.values().next().value];L.delete(g[0]);k++;for(const a of g)for(const b of[...L]){const p=C[a],r=C[b];if(Math.max(p.x,r.x)-Math.min(p.x+p.w,r.x+r.w)<.1&&Math.max(p.y,r.y)-Math.min(p.y+p.h,r.y+r.h)<.1){L.delete(b);g.push(b)}}}return k}
 const breath=()=>new Promise(r=>setTimeout(r));
 async function planFrame(i,stop){const q0=roofQ(i),C0=R.per[i].cells.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h,r:c.r})),n=C0.length,W=shades(i),SU=suns(i,n>60?2:1),run=(q,C,each)=>yearOf(q,C,SU,W,each),now={q:q0,C:C0,...run(q0,C0)},all=[{...now,moved:false,same:true}];
  const v=north3().v-places()[i][2],azL=l=>mod({d:180,l:270,u:0,r:90}[l]-v,360),lows=isF(q0)?LET.filter(l=>l==lowOf(q0)||dA(azL(l),180)<=60):['d'],a=S.pl/1000,ob=obsM(q0),Hs=q0.roofType=='bt'||q0.roofType=='xe'?[]:q0.roofType=='thap'?[.5,.8]:[.5,1,1.5].map(x=>q0.stH+x);
- const cost=z=>z.E*(1-.0006*z.q.tilt-.01*Math.max(0,lowZ(z.q)-lowZ(q0))-(z.moved?.004:0)),put=(q,C,moved)=>all.push({q,C,moved,...run(q,C)});
+ const cost=z=>z.E*(1-.0006*z.q.tilt-.01*Math.max(0,lowZ(z.q)-lowZ(q0))-(z.moved?.004:0)-.0015*(z.grp??=groups(z.C))),put=(q,C,moved)=>all.push({q,C,moved,...run(q,C)});
  // khoảng hở để từ 9 giờ đến 15 giờ ngày 21/12 hàng trước không che hàng sau
  const need=(t,l)=>{let k=0;for(let h=9;h<=15;h+=.5){const s=sunAt(...geo3(),day3(12),h);if(s.el>5)k=Math.max(k,Math.cos((s.az-azL(l))*RAD)/Math.tan(s.el*RAD))}return Math.max(.3,k*a*Math.sin(t*RAD))};
  const keep=q=>{const s=lowOf(q)!=lowOf(q0);if(side(q)!=side(q0))return null;const k=side(q0)?'x':'y',m=side(q0)?'w':'h',lo=Math.min(...C0.map(c=>c[k])),mid=(lo+Math.max(...C0.map(c=>c[k]+c[m])))/2,C=C0.map(c=>{const[w,h]=dims(q,c.r),z={x:c.x+(c.w-w)/2,y:c.y+(c.h-h)/2,w,h,r:c.r};if(!gapRow(q))z[k]=mid+(c[k]-mid)*z[m]/c[m];return z});return C.some(z=>clash(q,z,C,ob))?null:C};
  const tryT=async T=>{for(const l of lows)for(const t of T){if(stop())return;const q={...q0,tilt:t,lowE:isF(q0)?l:q0.lowE},K=keep(q);if(K)put(q,K,false);
-   for(const g of gapRow(q)?[.4,.7,1,1.35].map(z=>Math.max(.3,z*need(t,l))):[null]){const s=g==null?q:{...q,rg:g};for(const[A,B]of relay(s,n)){const c=run(q,A);all.push({q,C:A,moved:true,g,...c});if(c.loss>.01&&B.length>n){const e=run(q,B,true).each,m=Math.max(...e),cx=B.reduce((x,z)=>x+z.x+z.w/2,0)/B.length,cy=B.reduce((x,z)=>x+z.y+z.h/2,0)/B.length,o=B.map((z,k)=>({z,s:Math.round(e[k]/m*40),d:Math.hypot(z.x+z.w/2-cx,(z.y+z.h/2-cy)*1.6)})).sort((x,y)=>y.s-x.s||x.d-y.d);put(q,o.slice(0,n).map(x=>x.z),true)}}}
+   for(const g of gapRow(q)?[.4,.7,1,1.35].map(z=>Math.max(.3,z*need(t,l))):[null]){const s=g==null?q:{...q,rg:g};for(const[A,B]of relay(s,n)){const c=run(q,A);all.push({q,C:A,moved:true,g,...c});if(c.loss>.01&&B.length>n){const e=run(q,B,true).each,m=Math.max(...e),cx=B.reduce((x,z)=>x+z.x+z.w/2,0)/B.length,cy=B.reduce((x,z)=>x+z.y+z.h/2,0)/B.length,o=B.map((z,k)=>({z,s:Math.round(e[k]/m*40),d:Math.hypot(z.x+z.w/2-cx,(z.y+z.h/2-cy)*1.6)})).sort((x,y)=>y.s-x.s||x.d-y.d);put(q,o.slice(0,n).map(x=>x.z),true);all[all.length-1].B=B}}}
    await breath()}};
  await tryT([10,12,14,16,18,20,23]);if(all.length==1)await tryT([5,8]);if(stop())return null;
  // khung nghiêng dưới 10° dễ đọng nước, bụi nên chỉ giữ khi không có cách nào khác
  const up=all.filter(z=>z.q.tilt>=10&&z.E>now.E*.985),dust=q0.tilt<10&&up.length>0;let b=(dust?up:all).reduce((x,z)=>cost(z)>cost(x)?z:x);
+ // tấm lẻ nằm rời thì dời về cạnh cụm khác nếu gần như không mất điện
+ if(b.B)for(let k=0;k<4;k++){let m=b;const g=groups(b.C);for(const c of b.C)if(!b.C.some(z=>z!=c&&groups([c,z])==1))for(const s of b.B)if(!b.C.includes(s)){const C=b.C.map(z=>z==c?s:z);if(groups(C)<g){const z={...b,C,grp:null,...run(b.q,C)};if(cost(z)>cost(m))m=z}}if(m==b)break;b=m;await breath()}
  if(b.loss>.01)for(const H of Hs){const q={...b.q,[q0.roofType=='thap'?'stL':'stH']:Math.round(H*100)/100};if(H>lowZ(b.q)&&H<=6){const z={...b,q,same:false,...run(q,b.C)};if(cost(z)>cost(b))b=z}await breath()}
  return{now,b,dust,az:azL(lowOf(b.q)),north:north3(),gain:b.E/now.E-1}}
 // khoảng hở giữa các hàng theo chiều nghiêng, để ghi ra
